@@ -7,8 +7,7 @@ export type SoundEffectName =
   | 'rest'
   | 'level_up'
   | 'evolution'
-  | 'hatch'
-  | 'step';
+  | 'hatch';
 
 export type BgmTrackName = 'farm_ambient' | 'training_theme' | 'menu_theme';
 
@@ -50,7 +49,7 @@ export const SFX_CATALOG: Record<SoundEffectName, SoundEffectConfig> = {
   click: {
     name: 'click',
     src: '/assets/audio/sfx/click.mp3',
-    defaultVolume: 0.7,
+    defaultVolume: 0.1,
     fallbackFreq: 660,
     fallbackDurationMs: 45,
     fallbackType: 'sine',
@@ -97,7 +96,7 @@ export const SFX_CATALOG: Record<SoundEffectName, SoundEffectConfig> = {
   },
   level_up: {
     name: 'level_up',
-    src: null,
+    src: '/assets/audio/sfx/level_up.mp3',
     defaultVolume: 0.9,
     fallbackFreq: 880,
     fallbackDurationMs: 220,
@@ -113,18 +112,10 @@ export const SFX_CATALOG: Record<SoundEffectName, SoundEffectConfig> = {
   },
   hatch: {
     name: 'hatch',
-    src: null,
+    src: '/assets/audio/sfx/hatch.mp3',
     defaultVolume: 0.9,
     fallbackFreq: 659.25,
     fallbackDurationMs: 200,
-    fallbackType: 'sine',
-  },
-  step: {
-    name: 'step',
-    src: null,
-    defaultVolume: 0.6,
-    fallbackFreq: 329.63,
-    fallbackDurationMs: 40,
     fallbackType: 'sine',
   },
 };
@@ -133,7 +124,7 @@ export const BGM_CATALOG: Record<BgmTrackName, BgmTrackConfig> = {
   farm_ambient: {
     name: 'farm_ambient',
     title: 'Granja Digital',
-    src: '/assets/audio/bgm/Cookie_Run_Kingdom_OST_Farm__BGM.mp3',
+    src: '/assets/audio/bgm/farm_ambient.mp3',
     defaultVolume: 0.5,
   },
   training_theme: {

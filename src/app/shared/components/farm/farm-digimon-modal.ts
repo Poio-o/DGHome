@@ -5,6 +5,7 @@ import { FarmService } from '../../../core/services/farm.service';
 import { DigimonService } from '../../../core/services/digimon.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { PlayerDigimon } from '../../../core/models/digimon.models';
+import { AudioService } from '../../../core/services/audio.service';
 
 @Component({
   selector: 'app-farm-digimon-modal',
@@ -74,6 +75,7 @@ import { PlayerDigimon } from '../../../core/models/digimon.models';
             <button
               type="button"
               class="btn-action btn-feed"
+              data-no-click-sfx
               (click)="feedDigimon(digimon.id, digimon.nickname)"
               [disabled]="digimon.hunger >= 100"
             >
@@ -108,6 +110,7 @@ export class FarmDigimonModalComponent {
   readonly digimonService = inject(DigimonService);
   readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly audioService = inject(AudioService)
 
   closeModal(): void {
     this.farmService.selectDigimon(null);
@@ -120,6 +123,7 @@ export class FarmDigimonModalComponent {
   }
 
   feedDigimon(id: string, name: string): void {
+    this.audioService.playSfx('feed');
     this.digimonService.applyFeedUpdate(id, 25, 5);
     this.toastService.success(
       '¡Alimentado con éxito!',

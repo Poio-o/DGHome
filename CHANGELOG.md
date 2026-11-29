@@ -4,7 +4,7 @@
 
 ### Añadido
 - Modelos tipados y catálogo extensible de audio (`src/app/core/models/audio.models.ts`) con soporte para canales independientes de música ambiental (BGM) y efectos de sonido (SFX).
-- Configuración inicial en `SFX_CATALOG` para los efectos disponibles (`click`, `feed`, `error`, `success`) en formato `.mp3`, dejando tipados y preparados sin errores los eventos futuros (`train`, `rest`, `level_up`, `evolution`, `hatch`, `step`).
+- Configuración inicial en `SFX_CATALOG` para los efectos disponibles (`click`, `feed`, `error`, `success`) en formato `.mp3`, dejando tipados y preparados sin errores los eventos futuros (`train`, `rest`, `level_up`, `evolution`, `hatch`).
 - Servicio reactivo `AudioService` (`src/app/core/services/audio.service.ts`) basado en Angular Signals (`masterVolume`, `musicVolume`, `sfxVolume`, `isMasterMuted`, `isMusicMuted`, `isSfxMuted`, `effectiveMusicVolume`, `effectiveSfxVolume`).
 - Persistencia automática de preferencias sonoras en `localStorage` (`dg_audio_preferences`) con validación y acotamiento seguro en rango `[0, 1]`.
 - Control de ganancia independiente y multiplicación de ganancia maestra para música de fondo en bucle suave (`playBgm`, `pauseBgm`, `resumeBgm`, `stopBgm`) y efectos de baja latencia mediante clonación de nodos HTMLAudioElement y precarga (`preloadSfx`).
