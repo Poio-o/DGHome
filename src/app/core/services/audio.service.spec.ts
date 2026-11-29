@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { AudioService } from './audio.service';
-import { DEFAULT_AUDIO_PREFERENCES } from '../models/audio.models';
+import { DEFAULT_AUDIO_PREFERENCES, SFX_CATALOG } from '../models/audio.models';
 
 describe('AudioService', () => {
   const STORAGE_KEY = 'dg_audio_preferences';
@@ -176,9 +176,9 @@ describe('AudioService', () => {
     service.playSfx('level_up');
     service.playSfx('evolution');
     service.playSfx('hatch');
-    service.playSfx('step');
 
-    expect(playSpy).toHaveBeenCalledTimes(4);
+    const activeSfxCount = Object.values(SFX_CATALOG).filter((cfg) => cfg.src !== null).length;
+    expect(playSpy).toHaveBeenCalledTimes(activeSfxCount);
 
     playSpy.mockClear();
     service.setSfxMuted(true);

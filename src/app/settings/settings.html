@@ -93,10 +93,12 @@
                         type="range"
                         min="0"
                         max="100"
-                        value="80"
+                        [value]="toPercent(audioService.masterVolume())"
+                        (input)="onVolumeInput('master', $event)"
                         class="setting-slider"
+                        [class.is-dimmed]="audioService.isMasterMuted()"
                       />
-                      <span class="setting-value">80%</span>
+                      <span class="setting-value">{{ toPercent(audioService.masterVolume()) }}%</span>
                     </div>
                   </div>
 
@@ -108,10 +110,12 @@
                         type="range"
                         min="0"
                         max="100"
-                        value="60"
+                        [value]="toPercent(audioService.musicVolume())"
+                        (input)="onVolumeInput('music', $event)"
                         class="setting-slider"
+                        [class.is-dimmed]="audioService.isMasterMuted() || audioService.isMusicMuted()"
                       />
-                      <span class="setting-value">60%</span>
+                      <span class="setting-value">{{ toPercent(audioService.musicVolume()) }}%</span>
                     </div>
                   </div>
 
@@ -123,31 +127,54 @@
                         type="range"
                         min="0"
                         max="100"
-                        value="90"
+                        [value]="toPercent(audioService.sfxVolume())"
+                        (input)="onVolumeInput('sfx', $event)"
                         class="setting-slider"
+                        [class.is-dimmed]="audioService.isMasterMuted() || audioService.isSfxMuted()"
                       />
-                      <span class="setting-value">90%</span>
+                      <span class="setting-value">{{ toPercent(audioService.sfxVolume()) }}%</span>
                     </div>
                   </div>
 
                   <div class="setting-row">
                     <span class="setting-label">Mute All Audio</span>
                     <div class="setting-control">
-                      <button type="button" class="setting-pill-btn">Disable</button>
+                      <button
+                        type="button"
+                        class="setting-pill-btn"
+                        [class.is-muted]="audioService.isMasterMuted()"
+                        (click)="audioService.toggleMasterMute()"
+                      >
+                        {{ audioService.isMasterMuted() ? 'Muted' : 'Active' }}
+                      </button>
                     </div>
                   </div>
 
                   <div class="setting-row">
                     <span class="setting-label">Mute Music</span>
                     <div class="setting-control">
-                      <button type="button" class="setting-pill-btn">Disable</button>
+                      <button
+                        type="button"
+                        class="setting-pill-btn"
+                        [class.is-muted]="audioService.isMusicMuted()"
+                        (click)="audioService.toggleMusicMute()"
+                      >
+                        {{ audioService.isMusicMuted() ? 'Muted' : 'Active' }}
+                      </button>
                     </div>
                   </div>
 
                   <div class="setting-row">
                     <span class="setting-label">Mute Sound Effects</span>
                     <div class="setting-control">
-                      <button type="button" class="setting-pill-btn">Disable</button>
+                      <button
+                        type="button"
+                        class="setting-pill-btn"
+                        [class.is-muted]="audioService.isSfxMuted()"
+                        (click)="audioService.toggleSfxMute()"
+                      >
+                        {{ audioService.isSfxMuted() ? 'Muted' : 'Active' }}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -162,9 +189,9 @@
             }
 
             <div class="settings-footer">
-              <button type="button" class="footer-btn">Cancel</button>
-              <button type="button" class="footer-btn">Restore Default</button>
-              <button type="button" class="footer-btn">Apply</button>
+              <button type="button" class="footer-btn" (click)="cancelSettings()">Cancel</button>
+              <button type="button" class="footer-btn" (click)="restoreDefaults()">Restore Default</button>
+              <button type="button" class="footer-btn" (click)="applySettings()">Apply</button>
             </div>
           </div>
         </div>

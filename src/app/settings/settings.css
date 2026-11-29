@@ -328,6 +328,11 @@
   width: 150px;
   accent-color: #5ab8f5;
   cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.setting-slider.is-dimmed {
+  opacity: 0.45;
 }
 
 .setting-value {
@@ -349,6 +354,13 @@
   border: 1px solid var(--nav-border);
   border-radius: 4px;
   cursor: pointer;
+  transition: filter 0.12s ease;
+}
+
+.setting-pill-btn.is-muted {
+  color: #ffd5d5;
+  background: linear-gradient(180deg, #6e2230 0%, #4b1520 100%);
+  border-color: #ff7a8a;
 }
 
 .setting-pill-btn:hover {

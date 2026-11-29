@@ -58,10 +58,11 @@ export class AudioService implements OnDestroy {
     effect(() => this.savePreferences());
 
     effect(() => {
-      if (!this.bgmElement) return;
+      const vol = this.effectiveMusicVolume();
       const track = this.currentBgmTrack();
+      if (!this.bgmElement) return;
       const base = track ? (BGM_CATALOG[track]?.defaultVolume ?? 1) : 1;
-      this.bgmElement.volume = this.clamp(this.effectiveMusicVolume() * base);
+      this.bgmElement.volume = this.clamp(vol * base);
     });
 
     if (this.isBrowser) this.listenForFirstInteraction();
