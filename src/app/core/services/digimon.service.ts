@@ -2,8 +2,9 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { PlayerDigimon } from '../models/digimon.models';
+import type { DigimonEvolutionsResponse, EvolutionDirection, EvolveDigimonResponse, PlayerDigimon } from '../models/digimon.models';
 import { MOCK_DIGIMONS } from '../mocks/mock-data';
+
 
 @Injectable({
   providedIn: 'root',
@@ -124,4 +125,38 @@ export class DigimonService {
       this.selectedDigimon.set({ ...sel, isWalking });
     }
   }
+
+    getEvolutions(digimonId: string): Observable<DigimonEvolutionsResponse> {
+    return this.http
+      .get<{ status: string; data: DigimonEvolutionsResponse }>(
+        `${this.apiUrl}/${digimonId}/evolutions`
+      )
+      .pipe(map((res) => res.data));
+  }
+
+  evolveDigimon(
+    digimonId: string,
+    targetSpeciesId?: string,
+    direction: EvolutionDirection = 'evolve'
+  ): Observable<{ status: string; message: string; data: EvolveDigimonResponse }> {
+    return this.http
+      .post<{ status: string; message: string; data: EvolveDigimonResponse }>(
+        `${this.apiUrl}/${digimonId}/evolve`,
+        { targetSpeciesId, direction }
+      )
+      .pipe(
+        tap((res) => {
+          const evolved = res.data.digimon;
+          this.myDigimons.update((list) =>
+            list.map((d) => (d.id === digimonId ? evolved : d))
+          );
+          const sel = this.selectedDigimon();
+          if (sel && sel.id === digimonId) {
+            this.selectedDigimon.set(evolved);
+          }
+        })
+      );
+  }
 }
+
+

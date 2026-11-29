@@ -119,7 +119,7 @@
           </div>
         }
 
-        <div class="digi-grid-scroll">
+        <div class="digi-grid-scroll cyber-scroll">
           @if (digimonService.isLoading()) {
             <div class="empty-state-box">
               <p>Cargando Digimons...</p>
@@ -148,7 +148,7 @@
         </div>
       </section>
 
-      <aside class="digi-detail-panel" aria-label="Ficha de Digimon">
+      <aside class="digi-detail-panel cyber-scroll" aria-label="Ficha de Digimon">
         @if (selectedDigimon(); as digi) {
           <div class="detail-card">
             <div class="stage-frame">
@@ -175,8 +175,19 @@
             </div>
 
             <div class="name-level-row">
-              <h2 class="digi-name">{{ digi.nickname }}</h2>
-              <span class="digi-level">Lv. {{ digi.level }}</span>
+              <div class="name-level-meta">
+                <h2 class="digi-name">{{ digi.nickname }}</h2>
+                <span class="digi-level">Lv. {{ digi.level }}</span>
+              </div>
+              <button
+                type="button"
+                class="btn-digi-details"
+                [routerLink]="['/digimon', digi.id]"
+                title="Ver ficha completa y digievoluciones"
+              >
+                <span>Detalles</span>
+                <span class="btn-digi-details-arrow" aria-hidden="true">›</span>
+              </button>
             </div>
 
             <div class="bars-container">

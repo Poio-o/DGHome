@@ -1,0 +1,500 @@
+<div class="page-wrapper">
+  <header class="header">
+    <div class="logo-wrap" aria-label="DGHome Logo">
+      <app-icon name="logo-dino" class="logo-svg" />
+    </div>
+
+    <div class="banner-placeholder" aria-label="Banner de eventos">
+      <img src="/assets/banner.png" alt="BANNER" class="banner-img" />
+    </div>
+
+    <nav class="nav-buttons" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn is-active" type="button" routerLink="/digimon">Digimon</button>
+      <button class="nav-btn" type="button">Digipedia</button>
+      <button class="nav-btn" type="button">Tienda</button>
+      <button class="nav-btn" type="button" routerLink="/inventory">Objetos</button>
+    </nav>
+  </header>
+
+  <div class="body-layout">
+    <aside class="sidebar" aria-label="Barra lateral">
+      <button class="sidebar-btn" type="button" aria-label="Inicio" routerLink="/home">
+        <app-icon name="home" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Perfil" routerLink="/profile">
+        <app-icon name="user" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Notificaciones">
+        <app-icon name="bell" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Mensajes">
+        <app-icon name="mail" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Configuración" routerLink="/settings">
+        <app-icon name="settings" />
+      </button>
+    </aside>
+
+    <main class="single-digi-main">
+      @if (digimon(); as digi) {
+        <div class="single-digi-panel">
+          <div class="panel-topbar">
+            <div class="topbar-identity">
+              <div class="topbar-sprite-wrap">
+                <img
+                  [src]="digi.spriteUrl"
+                  [alt]="digi.nickname"
+                  (error)="$any($event.target).src='/favicon.ico'"
+                />
+              </div>
+              <div class="topbar-titles">
+                <div class="topbar-name-row">
+                  <span class="topbar-nickname">{{ digi.nickname }}</span>
+                  <span class="pill-tag accent">Lv. {{ digi.level }}</span>
+                  <span class="pill-tag" [class.ok]="digi.isWalking">
+                    {{ digi.isWalking ? 'En la Granja' : 'En PC' }}
+                  </span>
+                </div>
+                <span class="topbar-species">{{ digi.speciesName }} · {{ digi.generation }} · {{ digi.attribute }}</span>
+              </div>
+            </div>
+
+            <div class="topbar-actions">
+              <div class="detail-tabs-group" role="tablist" aria-label="Vistas del Digimon">
+                <button
+                  type="button"
+                  role="tab"
+                  class="detail-tab-btn"
+                  [class.is-selected]="activeTab() === 'stats'"
+                  [attr.aria-selected]="activeTab() === 'stats'"
+                  (click)="setTab('stats')"
+                >
+                  <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M7 9h10M7 13h6M7 17h4" />
+                  </svg>
+                  <span>Detalles</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  class="detail-tab-btn"
+                  [class.is-selected]="activeTab() === 'evolution'"
+                  [attr.aria-selected]="activeTab() === 'evolution'"
+                  (click)="setTab('evolution')"
+                >
+                  <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="5" cy="12" r="2.5" />
+                    <circle cx="19" cy="6" r="2.5" />
+                    <circle cx="19" cy="18" r="2.5" />
+                    <path d="M7.5 12h4.5c2 0 2-6 4.5-6M12 12c2 0 2 6 4.5 6" />
+                  </svg>
+                  <span>Digievolución</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn-back-pc" (click)="goBack()">
+                <span aria-hidden="true">←</span>
+                <span>Volver</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 1: DETALLES -->
+          @if (activeTab() === 'stats') {
+            <div class="stats-view">
+              <div class="stats-showcase-col">
+                <div class="stage-box hero-stage-card">
+                  <div class="stage-badges">
+                    <span class="pill-tag">{{ digi.generation }}</span>
+                    <span class="pill-tag accent">{{ digi.attribute }}</span>
+                    <span class="pill-tag">{{ digi.type }}</span>
+                  </div>
+                  <div class="stage-pedestal" aria-hidden="true"></div>
+                  <img
+                    [src]="digi.fullImageUrl || digi.spriteUrl"
+                    [alt]="digi.nickname"
+                    class="stage-art hero-fullart"
+                    (error)="$any($event.target).src='/favicon.ico'"
+                  />
+                  <span class="pill-tag stage-species-tag">{{ digi.speciesName }}</span>
+                </div>
+
+                <div class="panel-box bond-grid">
+                  <div class="bond-item">
+                    <span class="bond-label">Amistad</span>
+                    <div class="track sm"><div class="fill ok" [style.width.%]="digi.friendship"></div></div>
+                    <strong class="bond-value">{{ digi.friendship }}%</strong>
+                  </div>
+                  <div class="bond-item">
+                    <span class="bond-label">Talento</span>
+                    <div class="track sm"><div class="fill exp" [style.width.%]="digi.talent ?? 0"></div></div>
+                    <strong class="bond-value">{{ digi.talent ?? '-' }}</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stats-data-col cyber-scroll">
+                <section class="panel-box" aria-label="Vitalidad y estado">
+                  <h2 class="section-title">Vitalidad y progreso</h2>
+                  <div class="bars-stack">
+                    <div class="stat-bar-row">
+                      <span class="bar-name">PV</span>
+                      <div class="track"><div class="fill pv" style="width: 100%"></div></div>
+                      <span class="bar-num">{{ digi.baseHp }}/{{ digi.baseHp }}</span>
+                    </div>
+                    <div class="stat-bar-row">
+                      <span class="bar-name">PH</span>
+                      <div class="track"><div class="fill ph" style="width: 100%"></div></div>
+                      <span class="bar-num">{{ digi.baseSp }}/{{ digi.baseSp }}</span>
+                    </div>
+                    <div class="stat-bar-row">
+                      <span class="bar-name">EXP</span>
+                      <div class="track">
+                        <div class="fill exp" [style.width.%]="(digi.currentExp / (digi.maxExp || 100)) * 100"></div>
+                      </div>
+                      <span class="bar-num">{{ digi.currentExp }}/{{ digi.maxExp }}</span>
+                    </div>
+                  </div>
+
+                  <div class="condition-row">
+                    <div class="condition-pill">
+                      <span>Hambre</span>
+                      <div class="track sm"><div class="fill ph" [style.width.%]="digi.hunger"></div></div>
+                      <strong>{{ digi.hunger }}/100</strong>
+                    </div>
+                    <div class="condition-pill">
+                      <span>Cansancio</span>
+                      <div class="track sm"><div class="fill danger" [style.width.%]="digi.fatigue"></div></div>
+                      <strong>{{ digi.fatigue }}/100</strong>
+                    </div>
+                  </div>
+                </section>
+
+                @if (currentCombatStats(); as cs) {
+                  <section class="panel-box" aria-label="Estadísticas de combate">
+                    <h2 class="section-title">Estadísticas de combate</h2>
+                    <div class="combat-tiles">
+                      <div class="combat-tile"><span>ATQ</span><strong>{{ cs.atk }}</strong></div>
+                      <div class="combat-tile"><span>DEF</span><strong>{{ cs.def }}</strong></div>
+                      <div class="combat-tile"><span>INT</span><strong>{{ cs.int }}</strong></div>
+                      <div class="combat-tile"><span>ESP</span><strong>{{ cs.spi }}</strong></div>
+                      <div class="combat-tile"><span>VEL</span><strong>{{ cs.spd }}</strong></div>
+                    </div>
+                  </section>
+                }
+
+                <div class="specs-desc-row">
+                  <section class="panel-box" aria-label="Ficha técnica">
+                    <h2 class="section-title">Ficha técnica</h2>
+                    <div class="kv-list">
+                      <div class="kv-row"><span>Especie</span><strong>{{ digi.speciesName }}</strong></div>
+                      <div class="kv-row"><span>Generación</span><strong>{{ digi.generation }}</strong></div>
+                      <div class="kv-row"><span>Tipo</span><strong>{{ digi.type }}</strong></div>
+                      <div class="kv-row"><span>Atributo</span><strong>{{ digi.attribute }}</strong></div>
+                      <div class="kv-row"><span>Estado</span><strong>{{ digi.isWalking ? 'En la granja' : 'En el PC' }}</strong></div>
+                    </div>
+                  </section>
+
+                  <section class="panel-box desc-card" aria-label="Descripción">
+                    <h2 class="section-title">Registro de Digipedia</h2>
+                    <p class="desc-text">{{ digi.description || 'Sin descripción disponible para este Digimon.' }}</p>
+                  </section>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- PESTAÑA 2: DIGIEVOLUCIÓN -->
+          @if (activeTab() === 'evolution') {
+            <div class="evo-view-layout">
+              <section class="stage-box evo-tree-area" aria-label="Árbol evolutivo">
+                <div class="evo-tree-header">
+                  <span class="section-title">Línea evolutiva</span>
+                  <div class="tree-legend">
+                    <span class="legend-item ok"><i class="dot"></i>Disponible</span>
+                    <span class="legend-item no"><i class="dot"></i>Pendiente</span>
+                  </div>
+                </div>
+
+                @if (isLoadingTree()) {
+                  <div class="tree-loading">Cargando árbol evolutivo...</div>
+                } @else {
+                  <div class="evo-tree-scroll cyber-scroll">
+                    <div class="evo-tree-canvas" #treeCanvas>
+                      <svg
+                        class="evo-connectors-svg"
+                        [attr.viewBox]="'0 0 ' + canvasSize().width + ' ' + canvasSize().height"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        @for (line of connectorLines(); track line.key) {
+                          <path
+                            class="evo-connector-glow"
+                            [class.is-available]="line.canEvolve"
+                            [class.is-selected]="selectedBranch()?.pathId === line.pathId && selectedBranch()?.direction === line.direction"
+                            [attr.d]="line.d"
+                          />
+                          <path
+                            class="evo-connector-path"
+                            [class.is-available]="line.canEvolve"
+                            [class.is-locked]="!line.canEvolve"
+                            [class.is-selected]="selectedBranch()?.pathId === line.pathId && selectedBranch()?.direction === line.direction"
+                            [attr.d]="line.d"
+                          />
+                          <circle
+                            class="evo-connector-dot"
+                            [class.is-available]="line.canEvolve"
+                            [class.is-selected]="selectedBranch()?.pathId === line.pathId && selectedBranch()?.direction === line.direction"
+                            [attr.cx]="line.x1"
+                            [attr.cy]="line.y1"
+                            r="3.5"
+                          />
+                          <circle
+                            class="evo-connector-dot"
+                            [class.is-available]="line.canEvolve"
+                            [class.is-selected]="selectedBranch()?.pathId === line.pathId && selectedBranch()?.direction === line.direction"
+                            [attr.cx]="line.x2"
+                            [attr.cy]="line.y2"
+                            r="3.5"
+                          />
+                        }
+                      </svg>
+
+                      <div class="tree-column">
+                        <span class="pill-tag">Dedigievolución</span>
+                        <div class="tree-nodes-stack">
+                          @if (deEvolutions().length === 0) {
+                            <div class="tree-node-wrap">
+                              <div class="tree-slot empty">—</div>
+                              <span class="node-name muted">Ninguna</span>
+                            </div>
+                          } @else {
+                            @for (de of deEvolutions(); track de.pathId) {
+                              <div class="tree-node-wrap">
+                                <button
+                                  #deEvoSlot
+                                  type="button"
+                                  class="tree-slot"
+                                  [class.is-available]="de.canEvolve"
+                                  [class.is-selected]="selectedBranch()?.pathId === de.pathId && selectedBranch()?.direction === 'de-evolve'"
+                                  (click)="selectBranch(de)"
+                                  [title]="de.isUnlocked ? de.toSpeciesName : 'Especie desconocida'"
+                                >
+                                  <span class="slot-badge" [class.ok]="de.canEvolve" [class.no]="!de.canEvolve">
+                                    {{ de.canEvolve ? '✓' : '✕' }}
+                                  </span>
+                                  <img
+                                    [src]="de.toSpriteUrl"
+                                    [alt]="de.isUnlocked ? de.toSpeciesName : 'Silueta'"
+                                    [class.silhouette]="!de.isUnlocked"
+                                  />
+                                </button>
+                                <span class="node-name">{{ de.isUnlocked ? de.toSpeciesName : '???' }}</span>
+                              </div>
+                            }
+                          }
+                        </div>
+                      </div>
+
+                      <div class="tree-column">
+                        <span class="pill-tag accent">Actual</span>
+                        <div class="tree-nodes-stack">
+                          <div class="tree-node-wrap">
+                            <button
+                              #baseSlot
+                              type="button"
+                              class="tree-slot base-slot"
+                              [class.is-selected]="selectedBranch() === null"
+                              (click)="selectBaseDigimon()"
+                              [title]="digi.speciesName"
+                            >
+                              <span class="base-tag">ACTUAL</span>
+                              <img
+                                [src]="digi.spriteUrl"
+                                [alt]="digi.nickname"
+                                (error)="$any($event.target).src='/favicon.ico'"
+                              />
+                            </button>
+                            <span class="node-name base-label">{{ digi.speciesName }}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="tree-column">
+                        <span class="pill-tag">Digievolución</span>
+                        <div class="tree-nodes-stack">
+                          @if (evolutions().length === 0) {
+                            <div class="tree-node-wrap">
+                              <div class="tree-slot empty">—</div>
+                              <span class="node-name muted">Ninguna</span>
+                            </div>
+                          } @else {
+                            @for (ev of evolutions(); track ev.pathId) {
+                              <div class="tree-node-wrap">
+                                <button
+                                  #evoSlot
+                                  type="button"
+                                  class="tree-slot"
+                                  [class.is-available]="ev.canEvolve"
+                                  [class.is-selected]="selectedBranch()?.pathId === ev.pathId && selectedBranch()?.direction === 'evolve'"
+                                  (click)="selectBranch(ev)"
+                                  [title]="ev.isUnlocked ? ev.toSpeciesName : 'Especie desconocida'"
+                                >
+                                  <span class="slot-badge" [class.ok]="ev.canEvolve" [class.no]="!ev.canEvolve">
+                                    {{ ev.canEvolve ? '✓' : '✕' }}
+                                  </span>
+                                  <img
+                                    [src]="ev.toSpriteUrl"
+                                    [alt]="ev.isUnlocked ? ev.toSpeciesName : 'Silueta'"
+                                    [class.silhouette]="!ev.isUnlocked"
+                                  />
+                                </button>
+                                <span class="node-name">{{ ev.isUnlocked ? ev.toSpeciesName : '???' }}</span>
+                              </div>
+                            }
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </section>
+
+              <section class="panel-box evo-inspector-area cyber-scroll" aria-label="Inspector evolutivo">
+                @if (selectedBranch(); as sel) {
+                  <div class="inspector-info">
+                    <div class="inspector-header">
+                      <span class="pill-tag" [class.warn]="sel.direction === 'de-evolve'" [class.accent]="sel.direction === 'evolve'">
+                        {{ sel.direction === 'de-evolve' ? 'Dedigievolución' : 'Digievolución' }}
+                      </span>
+                      <h2>{{ sel.isUnlocked ? sel.toSpeciesName : 'Especie desconocida' }}</h2>
+                      <div class="tag-row">
+                        <span class="pill-tag">{{ sel.isUnlocked ? sel.toGeneration : '?' }}</span>
+                        <span class="pill-tag accent">{{ sel.isUnlocked ? sel.toAttribute : '?' }}</span>
+                        <span class="pill-tag">{{ sel.isUnlocked ? sel.toType : '?' }}</span>
+                      </div>
+                    </div>
+
+                    <div class="panel-box inner inspector-stats">
+                      <div><span>HP</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.hp : '?' }}</strong></div>
+                      <div><span>SP</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.sp : '?' }}</strong></div>
+                      <div><span>ATQ</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.atk : '?' }}</strong></div>
+                      <div><span>DEF</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.def : '?' }}</strong></div>
+                      <div><span>INT</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.int : '?' }}</strong></div>
+                      <div><span>ESP</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.spi : '?' }}</strong></div>
+                      <div><span>VEL</span><strong>{{ sel.isUnlocked ? sel.toBaseStats.spd : '?' }}</strong></div>
+                    </div>
+
+                    <div class="panel-box inner">
+                      <p class="desc-text small">
+                        {{ sel.isUnlocked ? sel.toDescription : 'Desbloquea esta especie evolucionando o registrándola en tu Digipedia para revelar sus datos.' }}
+                      </p>
+                    </div>
+
+                    <div class="panel-box inner">
+                      <h4 class="section-title">Requisitos de transformación</h4>
+                      @if (requirementRows().length === 0) {
+                        <p class="req-empty">Sin requisitos adicionales.</p>
+                      } @else {
+                        <div class="req-grid">
+                          @for (req of requirementRows(); track req.label) {
+                            <span class="req-item" [class.ok]="req.met" [class.no]="!req.met">
+                              <span>{{ req.met ? '✓' : '✕' }}</span>
+                              <span>{{ req.text }}</span>
+                            </span>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-confirm-evolve"
+                      [disabled]="!sel.canEvolve || isEvolving()"
+                      (click)="executeEvolution()"
+                    >
+                      {{
+                        isEvolving()
+                          ? 'Evolucionando...'
+                          : (sel.direction === 'de-evolve' ? 'Dedigievolucionar' : 'Digievolucionar')
+                      }}
+                    </button>
+                  </div>
+
+                  <div class="stage-box inspector-fullart">
+                    <div class="stage-pedestal" aria-hidden="true"></div>
+                    <img
+                      [src]="sel.toFullImageUrl"
+                      [alt]="sel.isUnlocked ? sel.toSpeciesName : 'Silueta desconocida'"
+                      class="stage-art"
+                      [class.silhouette]="!sel.isUnlocked"
+                    />
+                    <span class="pill-tag stage-species-tag">
+                      {{ sel.isUnlocked ? sel.toSpeciesName : '???' }}
+                    </span>
+                  </div>
+                } @else {
+                  <div class="inspector-info">
+                    <div class="inspector-header">
+                      <span class="pill-tag ok">Digimon actual</span>
+                      <h2>{{ digi.nickname }} <small>({{ digi.speciesName }})</small></h2>
+                      <div class="tag-row">
+                        <span class="pill-tag accent">Lv. {{ digi.level }}</span>
+                        <span class="pill-tag">{{ digi.generation }}</span>
+                        <span class="pill-tag accent">{{ digi.attribute }}</span>
+                        <span class="pill-tag">{{ digi.type }}</span>
+                      </div>
+                    </div>
+
+                    @if (currentCombatStats(); as cs) {
+                      <div class="panel-box inner inspector-stats">
+                        <div><span>HP</span><strong>{{ cs.hp }}</strong></div>
+                        <div><span>SP</span><strong>{{ cs.sp }}</strong></div>
+                        <div><span>ATQ</span><strong>{{ cs.atk }}</strong></div>
+                        <div><span>DEF</span><strong>{{ cs.def }}</strong></div>
+                        <div><span>INT</span><strong>{{ cs.int }}</strong></div>
+                        <div><span>ESP</span><strong>{{ cs.spi }}</strong></div>
+                        <div><span>VEL</span><strong>{{ cs.spd }}</strong></div>
+                      </div>
+                    }
+
+                    <div class="tag-row">
+                      <span class="pill-tag">Pre-evoluciones: <strong>{{ deEvolutions().length }}</strong></span>
+                      <span class="pill-tag">Evoluciones: <strong>{{ evolutions().length }}</strong></span>
+                    </div>
+
+                    <div class="panel-box inner">
+                      <p class="desc-text small">
+                        {{ digi.description || 'Sin descripción disponible.' }}
+                      </p>
+                    </div>
+
+                    <div class="tree-hint-box">
+                      Selecciona cualquier nodo del árbol de la izquierda para inspeccionar sus estadísticas, requisitos y realizar la transformación.
+                    </div>
+                  </div>
+
+                  <div class="stage-box inspector-fullart">
+                    <div class="stage-pedestal" aria-hidden="true"></div>
+                    <img
+                      [src]="digi.fullImageUrl || digi.spriteUrl"
+                      [alt]="digi.nickname"
+                      class="stage-art"
+                      (error)="$any($event.target).src='/favicon.ico'"
+                    />
+                    <span class="pill-tag stage-species-tag">{{ digi.speciesName }}</span>
+                  </div>
+                }
+              </section>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="single-digi-panel empty-panel">
+          <p class="empty-msg">Cargando información del Digimon...</p>
+        </div>
+      }
+    </main>
+  </div>
+</div>

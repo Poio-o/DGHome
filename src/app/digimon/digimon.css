@@ -167,34 +167,6 @@
   padding-right: 8px;
 }
 
-.digi-grid-scroll,
-.digi-detail-panel {
-  scrollbar-width: thin;
-  scrollbar-color: #174b6a rgba(3, 15, 27, 0.6);
-}
-
-.digi-grid-scroll::-webkit-scrollbar,
-.digi-detail-panel::-webkit-scrollbar {
-  width: 8px;
-}
-
-.digi-grid-scroll::-webkit-scrollbar-track,
-.digi-detail-panel::-webkit-scrollbar-track {
-  background: rgba(3, 15, 27, 0.6);
-  border-radius: 4px;
-}
-
-.digi-grid-scroll::-webkit-scrollbar-thumb,
-.digi-detail-panel::-webkit-scrollbar-thumb {
-  background: #174b6a;
-  border-radius: 4px;
-}
-
-.digi-grid-scroll::-webkit-scrollbar-thumb:hover,
-.digi-detail-panel::-webkit-scrollbar-thumb:hover {
-  background: #398ff0;
-}
-
 .digi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
@@ -321,8 +293,16 @@
 .name-level-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
   padding: 0 4px;
+}
+
+.name-level-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
 }
 
 .digi-name {
@@ -331,13 +311,49 @@
   color: #ffffff;
   letter-spacing: 0.02em;
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .digi-level {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: #a9ddf7;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
+
+.btn-digi-details {
+  height: 32px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nav-text);
+  background: linear-gradient(180deg, var(--nav-top) 0%, var(--nav-mid) 55%, var(--nav-bot) 100%);
+  border: 2px solid var(--nav-border);
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.15);
+  transition: all 0.15s ease;
+}
+
+.btn-digi-details:hover {
+  background: #0b2238;
+  color: #a9ddf7;
+  border-color: #398ff0;
+  box-shadow: 0 0 10px rgba(57, 143, 240, 0.4), inset 0 0 0 1px #398ff0;
+}
+
+.btn-digi-details:active { transform: translate(1px, 1px); }
+.btn-digi-details-arrow { font-size: 16px; line-height: 1; transition: transform 0.15s ease; }
+.btn-digi-details:hover .btn-digi-details-arrow { transform: translateX(2px); }
 
 /* Stat Bars */
 .bars-container {

@@ -10,6 +10,7 @@ import { Digimon } from './digimon/digimon';
 import { Settings } from './settings/settings';
 import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guards';
+import { DigimonDetailComponent } from './digimon-detail/digimon-detail';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -22,5 +23,6 @@ export const routes: Routes = [
   { path: 'inventory', component: Inventory, canActivate: [authGuard] },
   { path: 'digimon', component: Digimon, canActivate: [authGuard] },
   { path: 'digimons', redirectTo: 'digimon', pathMatch: 'full' },
+  { path: 'digimon/:id', component: DigimonDetailComponent, canActivate: [authGuard] },
   { path: 'settings', component: Settings, canActivate: [authGuard] },
 ];
