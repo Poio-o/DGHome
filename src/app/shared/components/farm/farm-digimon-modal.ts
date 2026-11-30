@@ -77,7 +77,7 @@ import { AudioService } from '../../../core/services/audio.service';
               class="btn-action btn-feed"
               data-no-click-sfx
               (click)="feedDigimon(digimon.id, digimon.nickname)"
-              [disabled]="digimon.hunger >= 100"
+              [disabled]="digimon.isWalking || digimon.hunger >= 100"
             >
               Dar Comida
             </button>
@@ -86,7 +86,7 @@ import { AudioService } from '../../../core/services/audio.service';
               type="button"
               class="btn-action btn-pet"
               (click)="petDigimon(digimon.id, digimon.nickname)"
-              [disabled]="digimon.friendship >= 100"
+              [disabled]="digimon.isWalking || digimon.friendship >= 100"
             >
               Acariciar
             </button>
@@ -123,6 +123,8 @@ export class FarmDigimonModalComponent {
   }
 
   feedDigimon(id: string, name: string): void {
+    if (this.digimonService.myDigimons().find((d) => d.id === id)?.isWalking) return;
+
     this.audioService.playSfx('feed');
     this.digimonService.applyFeedUpdate(id, 25, 5);
     this.toastService.success(
@@ -132,6 +134,8 @@ export class FarmDigimonModalComponent {
   }
 
   petDigimon(id: string, name: string): void {
+    if (this.digimonService.myDigimons().find((d) => d.id === id)?.isWalking) return;
+
     this.digimonService.applyFeedUpdate(id, 0, 10);
     this.toastService.info(
       '¡Caricia reconfortante!',

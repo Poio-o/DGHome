@@ -83,6 +83,11 @@ export class Inventory implements OnInit {
   }
 
   useItemOn(digimon: PlayerDigimon): void {
+    if (digimon.isWalking) {
+      this.toast.error('Acción no disponible', 'Los Digimons que andan en el móvil no pueden recibir cuidados.');
+      return;
+    }
+
     const item = this.inventoryService.selectedItem();
     if (!item) return;
 

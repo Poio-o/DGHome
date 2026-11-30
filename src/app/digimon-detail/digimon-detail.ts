@@ -235,7 +235,7 @@ export class DigimonDetailComponent implements OnInit {
   executeEvolution(): void {
     const base = this.digimon();
     const branch = this.selectedBranch();
-    if (!base || !branch || !branch.canEvolve || this.isEvolving()) return;
+    if (!base || base.isWalking || !branch || !branch.canEvolve || this.isEvolving()) return;
 
     this.isEvolving.set(true);
     this.digimonService

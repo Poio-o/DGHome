@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DigimonService } from '../core/services/digimon.service';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/components/icon/icon';
-import type { PlayerDigimon } from '../core/models/digimon.models';
+import { MAX_WALKING_DIGIMONS, type PlayerDigimon } from '../core/models/digimon.models';
 
 @Component({
   selector: 'app-digimon',
@@ -23,11 +23,18 @@ export class Digimon implements OnInit {
   readonly isEditingNickname = signal(false);
   readonly nicknameDraft = signal('');
   readonly isSavingNickname = signal(false);
+  readonly isSavingWalkingTeam = signal(false);
 
   readonly filterGeneration = signal('ALL');
   readonly filterType = signal('ALL');
   readonly filterAttribute = signal('ALL');
+  readonly filterStatus = signal<'ALL' | 'MOBILE' | 'FARM' | 'PC'>('ALL');
   readonly sortOption = signal<'default' | 'level-desc' | 'level-asc' | 'hunger-desc' | 'hunger-asc'>('default');
+
+  readonly maxWalkingDigimons = MAX_WALKING_DIGIMONS;
+  readonly walkingDigimonCount = computed(
+    () => this.digimonService.myDigimons().filter((d) => d.isWalking).length
+  );
 
   readonly generationOptions = ['ALL', 'Baby I', 'Baby II', 'Rookie', 'Champion', 'Ultimate', 'Mega'];
   readonly typeOptions = ['ALL', 'Dragon', 'Beast', 'Machine', 'Mago', 'Reptile', 'Insect', 'Angel', 'Cyborg', 'Ghost'];
@@ -58,6 +65,15 @@ export class Digimon implements OnInit {
     const attr = this.filterAttribute();
     if (attr !== 'ALL') {
       list = list.filter((d) => d.attribute.toLowerCase() === attr.toLowerCase());
+    }
+
+    const status = this.filterStatus();
+    if (status === 'MOBILE') {
+      list = list.filter((d) => d.isWalking);
+    } else if (status === 'FARM') {
+      list = list.filter((d) => d.isFarmWalking && !d.isWalking);
+    } else if (status === 'PC') {
+      list = list.filter((d) => !d.isWalking);
     }
 
     const sort = this.sortOption();
@@ -141,7 +157,45 @@ export class Digimon implements OnInit {
   }
 
   toggleFarmStatus(digimonId: string): void {
-    this.digimonService.toggleFarmStatus(digimonId);
+    this.digimonService.toggleFarmWalkingStatus(digimonId);
+  }
+
+  toggleWalkingTeamMember(digimonId: string, isWalking: boolean): void {
+    if (this.isSavingWalkingTeam()) return;
+
+    const currentTeam = this.digimonService.myDigimons().filter((d) => d.isWalking);
+    const nextTeam = isWalking
+      ? [...currentTeam.map((d) => d.id), digimonId]
+      : currentTeam.filter((d) => d.id !== digimonId).map((d) => d.id);
+
+    if (nextTeam.length > MAX_WALKING_DIGIMONS) {
+      this.toastService.error(
+        'Equipo móvil completo',
+        `Solo puedes asignar ${MAX_WALKING_DIGIMONS} Digimons al móvil.`
+      );
+      return;
+    }
+
+    const digimon = this.digimonService.myDigimons().find((d) => d.id === digimonId);
+    this.isSavingWalkingTeam.set(true);
+    this.digimonService.setWalkingTeam(nextTeam).subscribe({
+      next: () => {
+        this.isSavingWalkingTeam.set(false);
+        this.toastService.success(
+          isWalking ? 'Asignado al móvil' : 'Retirado del móvil',
+          isWalking
+            ? `${digimon?.nickname ?? 'El Digimon'} ya forma parte del equipo móvil.`
+            : `${digimon?.nickname ?? 'El Digimon'} ha vuelto al PC.`
+        );
+      },
+      error: (err) => {
+        this.isSavingWalkingTeam.set(false);
+        this.toastService.error(
+          'No se pudo actualizar el equipo móvil',
+          err?.error?.message || err?.message || 'Inténtalo de nuevo más tarde.'
+        );
+      },
+    });
   }
 
   toggleFilters(): void {
@@ -152,6 +206,7 @@ export class Digimon implements OnInit {
     this.filterGeneration.set('ALL');
     this.filterType.set('ALL');
     this.filterAttribute.set('ALL');
+    this.filterStatus.set('ALL');
     this.sortOption.set('default');
     this.searchQuery.set('');
   }

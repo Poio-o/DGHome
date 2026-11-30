@@ -199,6 +199,18 @@
   pointer-events: none;
 }
 
+.slot-mobile-indicator {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #a78bfa;
+  box-shadow: 0 0 6px #a78bfa;
+  pointer-events: none;
+}
+
 .digi-slot:hover {
   border-color: #398ff0;
   background: rgba(8, 38, 66, 0.9);
@@ -270,6 +282,37 @@
   border-color: #60a5fa;
   transform: scale(1.1);
   box-shadow: 0 0 8px rgba(57, 143, 240, 0.6);
+}
+
+.corner-box:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mobile-team-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: #c4b5fd;
+  background: rgba(3, 15, 27, 0.7);
+  border: 1px solid #5b4b8a;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mobile-team-control input {
+  accent-color: #8b5cf6;
+}
+
+.mobile-team-control input:disabled {
+  cursor: not-allowed;
+}
+
+.mobile-team-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 
 .corner-box.is-checked {

@@ -52,7 +52,7 @@
                   <span class="topbar-nickname">{{ digi.nickname }}</span>
                   <span class="pill-tag accent">Lv. {{ digi.level }}</span>
                   <span class="pill-tag" [class.ok]="digi.isWalking">
-                    {{ digi.isWalking ? 'En la Granja' : 'En PC' }}
+                    {{ digi.isWalking ? 'Andando en móvil' : digi.isFarmWalking ? 'En la granja' : 'En PC' }}
                   </span>
                 </div>
                 <span class="topbar-species">{{ digi.speciesName }} · {{ digi.generation }} · {{ digi.attribute }}</span>
@@ -192,7 +192,7 @@
                       <div class="kv-row"><span>Generación</span><strong>{{ digi.generation }}</strong></div>
                       <div class="kv-row"><span>Tipo</span><strong>{{ digi.type }}</strong></div>
                       <div class="kv-row"><span>Atributo</span><strong>{{ digi.attribute }}</strong></div>
-                      <div class="kv-row"><span>Estado</span><strong>{{ digi.isWalking ? 'En la granja' : 'En el PC' }}</strong></div>
+                      <div class="kv-row"><span>Estado</span><strong>{{ digi.isWalking ? 'Andando en móvil' : digi.isFarmWalking ? 'En la granja' : 'En el PC' }}</strong></div>
                     </div>
                   </section>
 
@@ -411,7 +411,7 @@
                     <button
                       type="button"
                       class="btn-confirm-evolve"
-                      [disabled]="!sel.canEvolve || isEvolving()"
+                      [disabled]="!sel.canEvolve || isEvolving() || digi.isWalking"
                       (click)="executeEvolution()"
                     >
                       {{

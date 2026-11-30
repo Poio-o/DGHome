@@ -103,6 +103,16 @@
             </div>
 
             <div class="filter-group">
+              <label>Estado</label>
+              <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+                <option value="ALL">Todos</option>
+                <option value="MOBILE">Andando (móvil)</option>
+                <option value="FARM">En la granja</option>
+                <option value="PC">En el PC</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
               <label>Ordenar</label>
               <select [ngModel]="sortOption()" (ngModelChange)="sortOption.set($event)">
                 <option value="default">Por defecto</option>
@@ -135,9 +145,11 @@
                   class="digi-slot"
                   [class.is-active]="selectedDigimon()?.id === d.id"
                   (click)="selectDigimon(d)"
-                  [title]="d.nickname + ' (' + d.speciesName + ' Lv.' + d.level + ')' + (d.isWalking ? ' [En la Granja]' : '')"
+                  [title]="d.nickname + ' (' + d.speciesName + ' Lv.' + d.level + ')' + (d.isWalking ? ' [Andando en móvil]' : d.isFarmWalking ? ' [En la granja]' : ' [En el PC]')"
                 >
                   @if (d.isWalking) {
+                    <span class="slot-mobile-indicator" title="Andando en móvil"></span>
+                  } @else if (d.isFarmWalking) {
                     <span class="slot-farm-indicator" title="En la granja"></span>
                   }
                   <img [src]="d.spriteUrl" [alt]="d.nickname" class="slot-sprite" (error)="$any($event.target).src='/favicon.ico'" />
@@ -155,12 +167,13 @@
               <button
                 type="button"
                 class="corner-box"
-                [class.is-checked]="digi.isWalking"
+                [class.is-checked]="digi.isFarmWalking && !digi.isWalking"
                 (click)="toggleFarmStatus(digi.id)"
-                [title]="digi.isWalking ? 'En la granja (Click para retirar)' : 'Fuera de la granja (Click para enviar a la granja)'"
+                [disabled]="digi.isWalking"
+                [title]="digi.isWalking ? 'No disponible en la granja mientras está andando en el móvil' : digi.isFarmWalking ? 'En la granja (Click para retirar)' : 'Fuera de la granja (Click para enviar a la granja)'"
                 aria-label="Alternar presencia en la granja"
               >
-                @if (digi.isWalking) {
+                @if (digi.isFarmWalking && !digi.isWalking) {
                   <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
@@ -173,6 +186,16 @@
                 (error)="$any($event.target).src='/favicon.ico'"
               />
             </div>
+            <label class="mobile-team-control">
+              <input
+                type="checkbox"
+                [ngModel]="digi.isWalking"
+                (ngModelChange)="toggleWalkingTeamMember(digi.id, $event)"
+                [disabled]="isSavingWalkingTeam() || (!digi.isWalking && walkingDigimonCount() >= maxWalkingDigimons)"
+              />
+              <span>Equipo móvil</span>
+              <span class="mobile-team-count">{{ walkingDigimonCount() }}/{{ maxWalkingDigimons }}</span>
+            </label>
 
             <div class="name-level-row">
               @if (isEditingNickname()) {

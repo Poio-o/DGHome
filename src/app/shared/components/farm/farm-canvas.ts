@@ -267,11 +267,15 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
     // GESTIÓN DE ENTIDADES
 
     private syncEntitiesWithDigimons(digimons: PlayerDigimon[]): void {
-        const farmDigimons = digimons.filter((d) => d.isWalking);
+        const farmDigimons = digimons.filter((d) => d.isFarmWalking && !d.isWalking);
         const existingIds = new Set(this.entities.map((e) => e.data.id));
         const targetIds = new Set(farmDigimons.map((d) => d.id));
 
         this.entities = this.entities.filter((e) => targetIds.has(e.data.id));
+        const selected = this.farmService.selectedEntity();
+        if (selected && !targetIds.has(selected.id)) {
+            this.farmService.selectDigimon(null);
+        }
 
         farmDigimons.forEach((digimon) => {
             if (!existingIds.has(digimon.id)) {

@@ -16,6 +16,7 @@ export interface PlayerDigimon {
   hunger: number;       // 0 a 100
   fatigue: number;      // 0 a 100
   talent?: number;      // 0 a 100
+  isFarmWalking: boolean;
   isWalking: boolean;
 
   baseHp: number;
@@ -44,6 +45,8 @@ export interface PlayerDigimon {
 
   description?: string;
 }
+
+export const MAX_WALKING_DIGIMONS = 4;
 
 export type EvolutionDirection = 'evolve' | 'de-evolve';
 

@@ -62,7 +62,7 @@ export class FarmToolbarComponent {
   readonly digimonService = inject(DigimonService);
 
   readonly activeCreaturesCount = computed(() => {
-    return this.digimonService.myDigimons().filter((d) => d.isWalking).length;
+    return this.digimonService.myDigimons().filter((d) => d.isFarmWalking && !d.isWalking).length;
   });
 
   selectTheme(themeId: FarmThemeId): void {

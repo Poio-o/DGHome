@@ -319,6 +319,16 @@
   background: rgba(11, 34, 56, 0.95);
 }
 
+.digi-select-item.is-unavailable {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.digi-select-item.is-unavailable:hover {
+  border-color: #174b6a;
+  background: rgba(5, 23, 40, 0.85);
+}
+
 .digi-select-sprite {
   width: 44px;
   height: 44px;
@@ -350,6 +360,12 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.modal-apply-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.8);
 }
 
 @media (max-width: 960px) {

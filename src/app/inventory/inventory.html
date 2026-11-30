@@ -134,13 +134,24 @@
 
       <div class="digimon-selection-list">
         @for (digi of digimonService.myDigimons(); track digi.id) {
-          <div class="digi-select-item" (click)="useItemOn(digi)">
+          <div
+            class="digi-select-item"
+            [class.is-unavailable]="digi.isWalking"
+            [attr.aria-disabled]="digi.isWalking"
+            (click)="useItemOn(digi)"
+          >
             <img [src]="digi.spriteUrl" [alt]="digi.nickname" class="digi-select-sprite" (error)="$any($event.target).src='/favicon.ico'" />
             <div class="digi-select-info">
               <h4>{{ digi.nickname }} <small>({{ digi.speciesName }})</small></h4>
-              <p>Nivel: {{ digi.level }} | Hambre: {{ digi.hunger }}/100 | Bond: {{ digi.friendship }}%</p>
+              <p>
+                @if (digi.isWalking) {
+                  Andando en el móvil: no disponible para cuidado
+                } @else {
+                  Nivel: {{ digi.level }} | Hambre: {{ digi.hunger }}/100 | Bond: {{ digi.friendship }}%
+                }
+              </p>
             </div>
-            <button type="button" class="modal-apply-btn">Aplicar</button>
+            <button type="button" class="modal-apply-btn" [disabled]="digi.isWalking">Aplicar</button>
           </div>
         }
       </div>

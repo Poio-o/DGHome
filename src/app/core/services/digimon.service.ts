@@ -1,8 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { DigimonEvolutionsResponse, EvolutionDirection, EvolveDigimonResponse, PlayerDigimon } from '../models/digimon.models';
+import {
+  MAX_WALKING_DIGIMONS,
+  type DigimonEvolutionsResponse,
+  type EvolutionDirection,
+  type EvolveDigimonResponse,
+  type PlayerDigimon,
+} from '../models/digimon.models';
 import { MOCK_DIGIMONS } from '../mocks/mock-data';
 
 
@@ -75,6 +81,8 @@ export class DigimonService {
   }
 
   applyFeedUpdate(digimonId: string, hungerRestored: number, friendshipGain: number): void {
+    if (this.myDigimons().find((d) => d.id === digimonId)?.isWalking) return;
+
     this.myDigimons.update((list) =>
       list.map((d) => {
         if (d.id === digimonId) {
@@ -98,36 +106,67 @@ export class DigimonService {
     }
   }
 
-  toggleFarmStatus(digimonId: string): void {
+  toggleFarmWalkingStatus(digimonId: string): void {
     const current = this.myDigimons().find((d) => d.id === digimonId);
-    if (!current) return;
-    const prevStatus = current.isWalking;
+    if (!current || current.isWalking) return;
+    const prevStatus = current.isFarmWalking;
     const nextStatus = !prevStatus;
 
-    this.setLocalWalkingStatus(digimonId, nextStatus);
+    this.setLocalFarmWalkingStatus(digimonId, nextStatus);
 
     if (!this.isDemoMode()) {
-      this.http.patch(`${this.apiUrl}/${digimonId}`, { isWalking: nextStatus }).subscribe({
+      this.http.patch(`${this.apiUrl}/${digimonId}`, { isFarmWalking: nextStatus }).subscribe({
         error: (err) => {
           console.warn('Error al actualizar estado en granja:', err);
-          this.setLocalWalkingStatus(digimonId, prevStatus);
+          this.setLocalFarmWalkingStatus(digimonId, prevStatus);
         },
       });
     }
   }
 
-  private setLocalWalkingStatus(digimonId: string, isWalking: boolean): void {
+  private setLocalFarmWalkingStatus(digimonId: string, isFarmWalking: boolean): void {
     this.myDigimons.update((list) =>
-      list.map((d) => (d.id === digimonId ? { ...d, isWalking } : d))
+      list.map((d) => (d.id === digimonId ? { ...d, isFarmWalking } : d))
     );
 
     const sel = this.selectedDigimon();
     if (sel && sel.id === digimonId) {
-      this.selectedDigimon.set({ ...sel, isWalking });
+      this.selectedDigimon.set({ ...sel, isFarmWalking });
     }
   }
 
-    getEvolutions(digimonId: string): Observable<DigimonEvolutionsResponse> {
+  setWalkingTeam(digimonIds: string[]): Observable<void> {
+    const uniqueIds = [...new Set(digimonIds)];
+    if (uniqueIds.length > MAX_WALKING_DIGIMONS) {
+      return throwError(() => new Error(`El equipo móvil admite un máximo de ${MAX_WALKING_DIGIMONS} Digimons.`));
+    }
+
+    if (this.isDemoMode()) {
+      this.updateLocalWalkingTeam(uniqueIds);
+      return of(void 0);
+    }
+
+    return this.http.put<void>(`${this.apiUrl}/mine/walking`, { digimonIds: uniqueIds }).pipe(
+      tap(() => this.updateLocalWalkingTeam(uniqueIds))
+    );
+  }
+
+  private updateLocalWalkingTeam(digimonIds: string[]): void {
+    const walkingIds = new Set(digimonIds);
+    this.myDigimons.update((list) =>
+      list.map((d) => ({ ...d, isWalking: walkingIds.has(d.id) }))
+    );
+
+    const selected = this.selectedDigimon();
+    if (selected) {
+      this.selectedDigimon.set({
+        ...selected,
+        isWalking: walkingIds.has(selected.id),
+      });
+    }
+  }
+
+  getEvolutions(digimonId: string): Observable<DigimonEvolutionsResponse> {
     return this.http
       .get<{ status: string; data: DigimonEvolutionsResponse }>(
         `${this.apiUrl}/${digimonId}/evolutions`
