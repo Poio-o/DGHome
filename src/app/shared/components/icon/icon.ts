@@ -10,6 +10,10 @@ export type IconName =
   | 'mail'
   | 'bell'
   | 'map'
+  | 'pencil'
+  | 'reset'
+  | 'check'
+  | 'close'
   | 'facebook'
   | 'twitter'
   | 'apple';

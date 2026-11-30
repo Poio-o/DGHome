@@ -52,13 +52,14 @@ export class DigimonService {
   }
 
   updateNickname(digimonId: string, newNickname: string): Observable<{ status: string; message: string }> {
+    if (this.isDemoMode()) {
+      this.updateLocalNickname(digimonId, newNickname);
+      return of({ status: 'success', message: 'Nombre actualizado localmente' });
+    }
+
     return this.http.patch<{ status: string; message: string }>(`${this.apiUrl}/${digimonId}`, { nickname: newNickname }).pipe(
       tap(() => {
         this.updateLocalNickname(digimonId, newNickname);
-      }),
-      catchError(() => {
-        this.updateLocalNickname(digimonId, newNickname);
-        return of({ status: 'success', message: 'Nombre actualizado localmente' });
       })
     );
   }

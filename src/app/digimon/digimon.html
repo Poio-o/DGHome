@@ -175,10 +175,64 @@
             </div>
 
             <div class="name-level-row">
-              <div class="name-level-meta">
-                <h2 class="digi-name">{{ digi.nickname }}</h2>
-                <span class="digi-level">Lv. {{ digi.level }}</span>
-              </div>
+              @if (isEditingNickname()) {
+                <form class="nickname-form" (ngSubmit)="saveNickname(digi.id)">
+                  <input
+                    type="text"
+                    name="nickname"
+                    aria-label="Mote del Digimon"
+                    required
+                    [ngModel]="nicknameDraft()"
+                    (ngModelChange)="nicknameDraft.set($event)"
+                  />
+                  <button
+                    type="submit"
+                    class="nickname-icon-button"
+                    aria-label="Guardar mote"
+                    title="Guardar mote"
+                    [disabled]="isSavingNickname() || !nicknameDraft().trim()"
+                  >
+                    <app-icon name="check" size="16" />
+                  </button>
+                  <button
+                    type="button"
+                    class="nickname-icon-button"
+                    aria-label="Cancelar edición"
+                    title="Cancelar edición"
+                    [disabled]="isSavingNickname()"
+                    (click)="cancelNicknameEdit()"
+                  >
+                    <app-icon name="close" size="16" />
+                  </button>
+                </form>
+              } @else {
+                <div class="name-level-meta">
+                  <h2 class="digi-name">{{ digi.nickname }}</h2>
+                  <button
+                    type="button"
+                    class="nickname-icon-button"
+                    aria-label="Editar mote"
+                    title="Editar mote"
+                    [disabled]="isSavingNickname()"
+                    (click)="startNicknameEdit(digi.nickname)"
+                  >
+                    <app-icon name="pencil" size="16" />
+                  </button>
+                  @if (digi.nickname !== digi.speciesName) {
+                    <button
+                      type="button"
+                      class="nickname-icon-button nickname-reset-button"
+                      aria-label="Eliminar mote y restaurar el nombre de especie"
+                      title="Eliminar mote y restaurar el nombre de especie"
+                      [disabled]="isSavingNickname()"
+                      (click)="resetNickname(digi.id, digi.speciesName)"
+                    >
+                      <app-icon name="reset" size="16" />
+                    </button>
+                  }
+                  <span class="digi-level">Lv. {{ digi.level }}</span>
+                </div>
+              }
               <button
                 type="button"
                 class="btn-digi-details"

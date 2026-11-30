@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DigimonService } from '../core/services/digimon.service';
+import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/components/icon/icon';
 import type { PlayerDigimon } from '../core/models/digimon.models';
 
@@ -15,9 +16,13 @@ import type { PlayerDigimon } from '../core/models/digimon.models';
 })
 export class Digimon implements OnInit {
   readonly digimonService = inject(DigimonService);
+  private readonly toastService = inject(ToastService);
 
   readonly searchQuery = signal('');
   readonly isFiltersOpen = signal(false);
+  readonly isEditingNickname = signal(false);
+  readonly nicknameDraft = signal('');
+  readonly isSavingNickname = signal(false);
 
   readonly filterGeneration = signal('ALL');
   readonly filterType = signal('ALL');
@@ -81,7 +86,58 @@ export class Digimon implements OnInit {
   }
 
   selectDigimon(d: PlayerDigimon): void {
+    this.isEditingNickname.set(false);
     this.digimonService.selectedDigimon.set(d);
+  }
+
+  startNicknameEdit(nickname: string): void {
+    this.nicknameDraft.set(nickname);
+    this.isEditingNickname.set(true);
+  }
+
+  cancelNicknameEdit(): void {
+    this.isEditingNickname.set(false);
+  }
+
+  saveNickname(digimonId: string): void {
+    const newNickname = this.nicknameDraft().trim();
+    if (!newNickname || this.isSavingNickname()) return;
+
+    this.persistNickname(digimonId, newNickname, 'Mote actualizado', `Ahora se llama ${newNickname}.`);
+  }
+
+  resetNickname(digimonId: string, speciesName: string): void {
+    if (this.isSavingNickname()) return;
+
+    this.persistNickname(
+      digimonId,
+      speciesName,
+      'Mote eliminado',
+      `Se ha restaurado el nombre ${speciesName}.`
+    );
+  }
+
+  private persistNickname(
+    digimonId: string,
+    nickname: string,
+    successTitle: string,
+    successMessage: string
+  ): void {
+    this.isSavingNickname.set(true);
+    this.digimonService.updateNickname(digimonId, nickname).subscribe({
+      next: () => {
+        this.isSavingNickname.set(false);
+        this.isEditingNickname.set(false);
+        this.toastService.success(successTitle, successMessage);
+      },
+      error: (err) => {
+        this.isSavingNickname.set(false);
+        this.toastService.error(
+          'No se pudo cambiar el mote',
+          err?.error?.message || 'Inténtalo de nuevo más tarde.'
+        );
+      },
+    });
   }
 
   toggleFarmStatus(digimonId: string): void {
