@@ -17,6 +17,14 @@ export class App implements OnInit {
     this.audioService.preloadSfx(['click']);
   }
 
+  @HostListener('document:contextmenu', ['$event'])
+  onDocumentContextMenu(event: MouseEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('img')) {
+      event.preventDefault();
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement | null;

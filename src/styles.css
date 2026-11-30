@@ -19,6 +19,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 :root {
   --bar-blue:        #5ab8f5;
   --bar-top:         #80d0ff;
