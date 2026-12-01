@@ -42,9 +42,9 @@
             <button
               type="button"
               class="store-tab"
-              [class.is-selected]="selectedTab() === tab.id"
-              [attr.aria-current]="selectedTab() === tab.id ? 'page' : null"
-              (click)="selectTab(tab.id)"
+              [class.is-selected]="activeSection() === tab.id"
+              [attr.aria-current]="activeSection() === tab.id ? 'page' : null"
+              (click)="selectSection(tab.id)"
             >
               {{ tab.label }}
             </button>
@@ -53,14 +53,14 @@
 
         <div class="wallet" aria-label="Saldo de monedas">
           <div class="currency-balance">
-            <span class="currency-name">DigiStones</span>
-            <img src="/assets/currencies/digiStone.png" alt="" class="currency-icon" />
-            <strong>{{ currentUser()?.freeCurrency ?? '—' }}</strong>
+            <span class="currency-name">Bits</span>
+            <img src="/assets/currencies/bits.png" alt="Bits" class="currency-icon" />
+            <strong>{{ freeBalance() }}</strong>
           </div>
           <div class="currency-balance">
-            <span class="currency-name">DigiStars</span>
-            <img src="/assets/currencies/digiStar.png" alt="" class="currency-icon" />
-            <strong>{{ currentUser()?.premiumCurrency ?? '—' }}</strong>
+            <span class="currency-name">Digirubíes</span>
+            <img src="/assets/currencies/digirubies.png" alt="Digirubíes" class="currency-icon" />
+            <strong>{{ premiumBalance() }}</strong>
           </div>
         </div>
       </section>
@@ -71,35 +71,61 @@
             <button
               type="button"
               class="category-button"
-              [class.is-selected]="selectedCategory() === category.id"
-              (click)="selectCategory(category.id)"
+              [class.is-selected]="activeSection() === category.id"
+              (click)="selectSection(category.id)"
             >
               {{ category.label }}
             </button>
           }
         </nav>
 
-        @if (selectedTab() === 'mega-offer' && selectedCategory() === 'starter-packs') {
-          <section class="product-grid" aria-label="Paquetes de inicio">
-            @for (product of products; track product.id) {
-              <article class="product-card">
-                <div class="product-art" aria-hidden="true">
-                  <span class="art-orbit orbit-one"></span>
-                  <span class="art-orbit orbit-two"></span>
-                  <span class="art-core"></span>
-                </div>
+        @if (shopService.isLoading()) {
+          <section class="store-placeholder" aria-live="polite">
+            <h1>Cargando catálogo...</h1>
+            <p>Obteniendo productos desde el servidor.</p>
+          </section>
+        } @else if (displayedProducts().length > 0) {
+          <section
+            class="product-grid"
+            [class.is-featured]="activeSection() === 'mega-offer'"
+            aria-label="Productos disponibles"
+          >
+            @for (product of displayedProducts(); track product.itemId) {
+              <article class="product-card" [class.is-featured]="activeSection() === 'mega-offer'">
+                @if (!brokenImages().has(product.itemId) && product.iconUrl) {
+                  <img
+                    [src]="product.iconUrl"
+                    [alt]="product.name"
+                    class="product-img"
+                    (error)="markImageBroken(product.itemId)"
+                  />
+                } @else {
+                  <div class="product-art" aria-hidden="true">
+                    <span class="art-orbit orbit-one"></span>
+                    <span class="art-orbit orbit-two"></span>
+                    <span class="art-core"></span>
+                  </div>
+                }
+
                 <h1 class="product-name">{{ product.name }}</h1>
+
                 <div class="product-price">
-                  <img src="/assets/currencies/digiStar.png" alt="" />
+                  <img
+                    [src]="product.currencyType === 'PREMIUM' ? '/assets/currencies/digirubies.png' : '/assets/currencies/bits.png'"
+                    [alt]="product.currencyType === 'PREMIUM' ? 'Digirubíes' : 'Bits'"
+                  />
                   <span>{{ product.price }}</span>
                 </div>
-                <button type="button" class="buy-button" (click)="notifyPurchaseUnavailable()">Comprar</button>
+
+                <button type="button" class="buy-button" (click)="openBuyModal(product)">
+                  Comprar
+                </button>
               </article>
             }
           </section>
         } @else {
           <section class="store-placeholder" aria-live="polite">
-            <h1>{{ selectedTab() === 'mega-offer' ? 'Próximamente' : 'W.I.P.' }}</h1>
+            <h1>Próximamente</h1>
             <p>Esta sección de la tienda estará disponible próximamente.</p>
           </section>
         }
@@ -107,3 +133,69 @@
     </main>
   </div>
 </div>
+
+@if (confirmingProduct(); as product) {
+  <div class="store-modal-backdrop" (click)="closeBuyModal()">
+    <div
+      class="store-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-product-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="modal-product-title" class="modal-title">Confirmar compra</h2>
+      <p class="modal-product-name">{{ product.name }}</p>
+
+      @if (product.bundleItems && product.bundleItems.length > 0) {
+        <ul class="modal-bundle-list">
+          @for (entry of product.bundleItems; track entry.itemId) {
+            <li>{{ entry.quantity * purchaseQuantity() }}x {{ entry.name || entry.itemId }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="modal-desc">{{ product.description }}</p>
+      }
+
+      @if (product.isStackable && product.category !== 'PAQUETE_INICIO') {
+        <div class="modal-qty-row">
+          <span>Cantidad</span>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" (click)="changeQuantity(-1)">-</button>
+            <strong>{{ purchaseQuantity() }}</strong>
+            <button type="button" class="qty-btn" (click)="changeQuantity(1)">+</button>
+          </div>
+        </div>
+      }
+
+      <div class="modal-total">
+        <span>Total:</span>
+        <div class="modal-price">
+          <img
+            [src]="product.currencyType === 'PREMIUM' ? '/assets/currencies/digirubies.png' : '/assets/currencies/bits.png'"
+            [alt]="product.currencyType === 'PREMIUM' ? 'Digirubíes' : 'Bits'"
+          />
+          <strong>{{ product.price * purchaseQuantity() }}</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="modal-btn modal-btn-cancel"
+          [disabled]="shopService.isBuying()"
+          (click)="closeBuyModal()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="modal-btn modal-btn-confirm"
+          [disabled]="shopService.isBuying()"
+          (click)="confirmPurchase()"
+        >
+          {{ shopService.isBuying() ? 'Comprando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
