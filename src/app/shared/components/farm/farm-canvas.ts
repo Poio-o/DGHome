@@ -116,6 +116,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
                 if (entity.isSelected) {
                     entity.state = 'INTERACTING';
                     entity.stateTimer = 9999;
+                    entity.isGathering = false;
                 } else if (entity.state === 'INTERACTING') {
                     entity.state = 'IDLE';
                     entity.stateTimer = 1.5;
@@ -319,6 +320,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
             height: baseWorldSize * scale,
             isHovered: false,
             isSelected: false,
+            isGathering: false,
         };
 
         this.loadSpriteForEntity(entity);
@@ -390,6 +392,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
                     entity.state = 'IDLE';
                     entity.stateTimer = 2 + Math.random() * 4;
                     entity.bobbingOffset = 0;
+                    entity.isGathering = false;
                 } else {
                     const dirX = dx / distance;
                     const dirY = dy / distance;
@@ -430,11 +433,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
             entity.state = 'WALKING';
             entity.stateTimer = 12;
 
-            entity.bubble = {
-                icon: '!',
-                text: '¡Voy!',
-                timer: 3.0,
-            };
+            entity.isGathering = true;
         });
     }
 
@@ -643,11 +642,45 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         ctx.textBaseline = 'middle';
         ctx.fillText(label, entity.x, headY - boxH / 2);
 
-        if (entity.bubble && entity.bubble.timer > 0) {
-            ctx.font = `${Math.round(14 / this.zoom)}px sans-serif`;
-            ctx.fillText(entity.bubble.icon, entity.x, headY - boxH - 8 / this.zoom);
+        if (entity.isGathering) {
+            this.renderAttentionIcon(ctx, entity.x, headY - boxH - 12 / this.zoom);
         }
 
+        ctx.restore();
+    }
+
+    private renderAttentionIcon(ctx: CanvasRenderingContext2D, centerX: number, centerY: number): void {
+        const scale = 1 / this.zoom;
+        const outerRadius = 11 * scale;
+        const innerRadius = 8 * scale;
+
+        ctx.save();
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 1.5 * scale;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 3 * scale;
+
+        ctx.beginPath();
+        for (let point = 0; point < 16; point++) {
+            const angle = -Math.PI / 2 + (point * Math.PI) / 8;
+            const radius = point % 2 === 0 ? outerRadius : innerRadius;
+            const x = centerX + Math.cos(angle) * radius;
+            const y = centerY + Math.sin(angle) * radius;
+            if (point === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.roundRect(centerX - 1.5 * scale, centerY - 6 * scale, 3 * scale, 8 * scale, 1.5 * scale);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY + 4 * scale, 1.7 * scale, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
     }
 

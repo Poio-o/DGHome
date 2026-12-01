@@ -72,9 +72,5 @@ export interface DigimonEntity {
   height: number;
   isHovered: boolean;
   isSelected: boolean;
-  bubble?: {
-    icon: string;
-    text: string;
-    timer: number;
-  };
+  isGathering: boolean;
 }
