@@ -253,6 +253,153 @@
   box-shadow: 0 8px 24px rgba(0, 12, 27, 0.4);
 }
 
+.edit-info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 14, 24, 0.82);
+}
+
+.edit-info-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 680px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 3.5vw, 32px) clamp(18px, 4vw, 36px);
+  overflow-y: auto;
+  background: #071321;
+  border: 2px solid #247aa2;
+  border-radius: 9px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+}
+
+.edit-info-option {
+  min-height: clamp(56px, 8.5vh, 72px);
+  padding: 10px 16px;
+  color: #c5e3f7;
+  background: #193f60;
+  border: 1px solid #28658a;
+  border-radius: 3px;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(18px, 4vw, 36px);
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: center;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+.edit-info-option:hover {
+  filter: brightness(1.15);
+}
+
+.edit-info-option:focus-visible {
+  outline: 3px solid #8ad5ff;
+  outline-offset: 3px;
+}
+
+.edit-bio {
+  background: #164b57;
+  border-color: #267582;
+}
+
+.edit-digimon-lineup {
+  background: #244365;
+  border-color: #32648c;
+}
+
+.edit-bio-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 760px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 3.2vw, 28px);
+  overflow-y: auto;
+  background: #071321;
+  border: 2px solid #247aa2;
+  border-radius: 5px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+}
+
+.edit-bio-title {
+  display: grid;
+  min-height: 64px;
+  place-items: center;
+  margin: 0;
+  padding: 8px;
+  color: #c5e3f7;
+  background: #164b57;
+  border: 1px solid #267582;
+  border-radius: 3px;
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 400;
+}
+
+.edit-bio-input {
+  min-height: clamp(160px, 34vh, 280px);
+  padding: 12px;
+  color: #c5e3f7;
+  background: #0b2034;
+  border: 1px solid #28658a;
+  border-radius: 3px;
+  font: inherit;
+  font-size: clamp(16px, 2.4vw, 24px);
+  resize: vertical;
+}
+
+.edit-bio-input::placeholder {
+  color: #c5e3f7;
+  opacity: 1;
+}
+
+.edit-bio-input:focus-visible {
+  outline: 2px solid #8ad5ff;
+  outline-offset: 2px;
+}
+
+.edit-bio-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.edit-bio-button {
+  min-width: 0;
+  width: 48%;
+  min-height: 52px;
+  padding: 8px 14px;
+  color: #e4f2ff;
+  border: 1px solid #3978a3;
+  border-radius: 3px;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(20px, 3.5vw, 34px);
+}
+
+.edit-bio-cancel {
+  background: #1d4164;
+}
+
+.edit-bio-confirm {
+  background: #147566;
+  border-color: #24b899;
+}
+
+.edit-bio-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.edit-bio-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .trainer-cover {
   position: relative;
   display: flex;
@@ -473,6 +620,18 @@
 
   .profile-tab.is-selected {
     font-size: 13px;
+  }
+
+  .edit-bio-modal {
+    gap: 12px;
+  }
+
+  .edit-bio-actions {
+    gap: 10px;
+  }
+
+  .edit-bio-button {
+    width: 50%;
   }
 
   .profile-uid {

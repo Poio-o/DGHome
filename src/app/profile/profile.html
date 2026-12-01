@@ -46,7 +46,15 @@
           <div class="profile-uid">UID: {{ currentUser()?.id ?? 'Cargando...' }}</div>
           <div class="profile-tools">
             <button class="profile-tab profile-tool" type="button">Social Media Settings</button>
-            <button class="profile-tab profile-tool" type="button">Edit Info</button>
+            <button
+              class="profile-tab profile-tool"
+              type="button"
+              (click)="openEditInfoModal()"
+              aria-haspopup="dialog"
+              [attr.aria-expanded]="isEditInfoModalOpen()"
+            >
+              Edit Info
+            </button>
           </div>
         </section>
 
@@ -66,7 +74,7 @@
             </div>
           </div>
 
-          <p class="trainer-bio">Sin biografía disponible.</p>
+          <p class="trainer-bio">{{ currentUser()?.bio || 'Sin biografía disponible.' }}</p>
 
           <section class="digimon-section" aria-label="Digimon destacados">
             <h2>Digimon destacados</h2>
@@ -84,3 +92,49 @@
     </main>
   </div>
 </div>
+
+@if (isEditInfoModalOpen()) {
+  <div class="edit-info-backdrop" (click)="closeEditInfoModal()">
+    <section
+      class="edit-info-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Editar información del perfil"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="edit-info-option edit-profile-picture" type="button">Change Profile Picture</button>
+      <button class="edit-info-option edit-banner-picture" type="button">Change Banner Picture</button>
+      <button class="edit-info-option edit-bio" type="button" (click)="openEditBioModal()">Edit Bio</button>
+      <button class="edit-info-option edit-digimon-lineup" type="button">Change Digimon Lineup</button>
+    </section>
+  </div>
+}
+
+@if (isEditBioModalOpen()) {
+  <div class="edit-info-backdrop" (click)="closeEditBioModal()">
+    <section
+      class="edit-bio-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-bio-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 class="edit-bio-title" id="edit-bio-title">Edit Bio</h2>
+      <textarea
+        class="edit-bio-input"
+        aria-label="Enter your new bio"
+        placeholder="Enter your new bio"
+        [value]="bioDraft()"
+        (input)="onBioInput($event)"
+      ></textarea>
+      <div class="edit-bio-actions">
+        <button class="edit-bio-button edit-bio-cancel" type="button" (click)="closeEditBioModal()" [disabled]="isSavingBio()">
+          Cancel
+        </button>
+        <button class="edit-bio-button edit-bio-confirm" type="button" (click)="saveBio()" [disabled]="isSavingBio()">
+          {{ isSavingBio() ? 'Saving...' : 'Confirm' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

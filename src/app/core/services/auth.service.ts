@@ -45,6 +45,17 @@ export class AuthService {
     );
   }
 
+  public updateProfileBio(bio: string): Observable<{ status: string; message: string; user: User }> {
+    return this.http
+      .patch<{ status: string; message: string; user: User }>(`${this.apiUrl}/me`, { bio })
+      .pipe(
+        tap(({ user }) => {
+          localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+          this.currentUser.set(user);
+        })
+      );
+  }
+
   public logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);

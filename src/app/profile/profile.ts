@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { ToastService } from '../core/services/toast.service';
@@ -18,10 +18,64 @@ export class Profile implements OnInit {
 
   readonly currentUser = this.authService.currentUser;
   readonly featuredDigimonSlots = Array.from({ length: 6 }, (_, index) => index);
+  readonly isEditInfoModalOpen = signal(false);
+  readonly isEditBioModalOpen = signal(false);
+  readonly bioDraft = signal('');
+  readonly isSavingBio = signal(false);
 
   ngOnInit(): void {
     this.authService.getProfile().subscribe({
       error: () => this.toast.error('Perfil', 'No se pudo cargar la información de tu cuenta.'),
     });
+  }
+
+  openEditInfoModal(): void {
+    this.isEditInfoModalOpen.set(true);
+  }
+
+  closeEditInfoModal(): void {
+    this.isEditInfoModalOpen.set(false);
+  }
+
+  openEditBioModal(): void {
+    this.bioDraft.set(this.currentUser()?.bio ?? '');
+    this.closeEditInfoModal();
+    this.isEditBioModalOpen.set(true);
+  }
+
+  closeEditBioModal(): void {
+    if (!this.isSavingBio()) {
+      this.isEditBioModalOpen.set(false);
+    }
+  }
+
+  onBioInput(event: Event): void {
+    this.bioDraft.set((event.currentTarget as HTMLTextAreaElement).value);
+  }
+
+  saveBio(): void {
+    if (this.isSavingBio()) return;
+
+    this.isSavingBio.set(true);
+    this.authService.updateProfileBio(this.bioDraft()).subscribe({
+      next: () => {
+        this.isSavingBio.set(false);
+        this.isEditBioModalOpen.set(false);
+        this.toast.success('Perfil', 'Tu biografía se ha actualizado.');
+      },
+      error: () => {
+        this.isSavingBio.set(false);
+        this.toast.error('Perfil', 'No se pudo actualizar tu biografía.');
+      },
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isEditBioModalOpen()) {
+      this.closeEditBioModal();
+    } else {
+      this.closeEditInfoModal();
+    }
   }
 }
