@@ -186,10 +186,13 @@
 }
 
 .profile-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tabs tabs"
+    "uid tools";
+  align-items: center;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
@@ -197,6 +200,28 @@
 .profile-tools {
   display: flex;
   gap: 8px;
+}
+
+.profile-tabs {
+  grid-area: tabs;
+  justify-self: end;
+}
+
+.profile-tools {
+  grid-area: tools;
+}
+
+.profile-uid {
+  grid-area: uid;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px 12px;
+  color: #d7efff;
+  background: rgba(5, 23, 40, 0.92);
+  border: 2px solid #174b6a;
+  font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .profile-tab {
@@ -226,17 +251,6 @@
   background: rgba(5, 23, 40, 0.9);
   border: 2px solid #174b6a;
   box-shadow: 0 8px 24px rgba(0, 12, 27, 0.4);
-}
-
-.profile-uid {
-  width: fit-content;
-  margin: -34px 0 6px 30px;
-  padding: 7px 12px;
-  color: #d7efff;
-  background: rgba(5, 23, 40, 0.92);
-  border: 2px solid #174b6a;
-  font-size: 11px;
-  position: relative;
 }
 
 .trainer-cover {
@@ -300,10 +314,21 @@
 
 .trainer-bio {
   margin: 0;
-  padding: 10px 14px;
+  padding: 12px 14px;
+  color: #d7efff;
   background: rgba(11, 34, 56, 0.94);
   border-top: 1px solid #174b6a;
   border-bottom: 1px solid #174b6a;
+  font-size: 15px;
+}
+
+.digimon-section {
+  padding: 16px 12px 20px;
+}
+
+.digimon-section h2 {
+  margin: 0 0 12px;
+  color: #e8f4ff;
   font-size: 18px;
 }
 
@@ -311,7 +336,6 @@
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
-  padding: 18px 12px 20px;
 }
 
 .digimon-card {
@@ -322,19 +346,21 @@
   box-shadow: inset 1px 1px 0 rgba(128, 198, 230, 0.18);
 }
 
-.digimon-image-placeholder {
+.digimon-image-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 138px;
-  color: rgba(210, 235, 249, 0.65);
   background:
     radial-gradient(ellipse at center, rgba(53, 111, 143, 0.42), transparent 58%),
     linear-gradient(145deg, #10243a, #091725);
-  font-size: 11px;
 }
 
 .digimon-level {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px;
   color: #e8f4ff;
   border-top: 2px solid #246181;
@@ -415,7 +441,16 @@
 
   .profile-actions {
     align-items: stretch;
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "tabs"
+      "uid"
+      "tools";
+  }
+
+  .profile-tabs,
+  .profile-tools {
+    justify-self: stretch;
   }
 
   .profile-tabs,
@@ -441,7 +476,7 @@
   }
 
   .profile-uid {
-    margin: 0 0 6px 8px;
+    justify-self: start;
   }
 
   .trainer-cover {
@@ -462,17 +497,17 @@
   }
 
   .trainer-bio {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .featured-digimon {
     gap: 7px;
-    padding: 12px 8px;
   }
 
-  .digimon-image-placeholder {
+  .digimon-image-wrap {
     min-height: 100px;
   }
+
 }
 
 @media (max-width: 420px) {
@@ -498,7 +533,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .digimon-image-placeholder {
+  .digimon-image-wrap {
     min-height: 120px;
   }
 }

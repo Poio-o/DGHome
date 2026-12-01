@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Login } from './login/login';
+import { ForgotPassword } from './forgot-password/forgot-password';
 import { Register } from './register/register';
 import { Home } from './home/home';
 import { Profile } from './profile/profile';
@@ -17,6 +18,7 @@ import { NotFound } from './not-found/not-found';
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login, canActivate: [loginGuard] },
+  { path: 'forgot-password', component: ForgotPassword },
   { path: 'register', component: Register, canActivate: [loginGuard] },
   { path: 'home', component: Home, canActivate: [authGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },

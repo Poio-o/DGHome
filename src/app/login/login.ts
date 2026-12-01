@@ -66,4 +66,8 @@ export class Login {
   public goToRegister(): void {
     this.router.navigate(['/register']);
   }
+
+  public goToForgotPassword(): void {
+    this.router.navigate(['/forgot-password']);
+  }
 }

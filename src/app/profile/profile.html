@@ -43,6 +43,7 @@
             <button class="profile-tab" type="button" routerLink="/my-friends">My Friends</button>
             <button class="profile-tab" type="button" routerLink="/find-friends">Add Friends</button>
           </div>
+          <div class="profile-uid">UID: {{ currentUser()?.id ?? 'Cargando...' }}</div>
           <div class="profile-tools">
             <button class="profile-tab profile-tool" type="button">Social Media Settings</button>
             <button class="profile-tab profile-tool" type="button">Edit Info</button>
@@ -50,8 +51,6 @@
         </section>
 
         <section class="profile-card" aria-label="Perfil del entrenador">
-          <div class="profile-uid">UID: 67676769</div>
-
           <div class="trainer-cover">
             <img src="/assets/banners/banner1.png" alt="Portada del entrenador" class="trainer-cover-img" />
             <div class="trainer-heading">
@@ -59,24 +58,27 @@
                 <app-icon name="user" />
               </div>
               <div class="trainer-identity">
-                <h1>{{ currentUser()?.username ?? 'Entrenador' }}</h1>
-                <p>Lvl. 67</p>
+                <h1>{{ currentUser()?.username ?? 'Cargando perfil...' }}</h1>
+                @if (currentUser(); as user) {
+                  <p>Miembro desde {{ user.createdAt | date:'dd/MM/yyyy' }}</p>
+                }
               </div>
             </div>
           </div>
 
-          <p class="trainer-bio">Hola Soy super mega guay</p>
+          <p class="trainer-bio">Sin biografía disponible.</p>
 
-          <div class="featured-digimon" aria-label="Digimon destacados">
-            @for (slot of featuredDigimon; track slot) {
-              <article class="digimon-card">
-                <div class="digimon-image-placeholder" role="img" [attr.aria-label]="'Espacio reservado para el Digimon destacado ' + (slot + 1)">
-                  <span>Imagen {{ slot + 1 }}</span>
-                </div>
-                <div class="digimon-level">Lvl.60</div>
-              </article>
-            }
-          </div>
+          <section class="digimon-section" aria-label="Digimon destacados">
+            <h2>Digimon destacados</h2>
+            <div class="featured-digimon">
+              @for (slot of featuredDigimonSlots; track slot) {
+                <article class="digimon-card" [attr.aria-label]="'Espacio vacío ' + (slot + 1)">
+                  <div class="digimon-image-wrap"></div>
+                  <div class="digimon-level">Sin seleccionar</div>
+                </article>
+              }
+            </div>
+          </section>
         </section>
       </div>
     </main>

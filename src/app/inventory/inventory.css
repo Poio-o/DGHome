@@ -368,16 +368,34 @@
   filter: grayscale(0.8);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .inventory-main-layout {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "categories"
+      "detail"
+      "grid";
+    align-content: start;
     overflow-y: auto;
   }
 
   .category-column {
+    grid-area: categories;
     width: 100%;
     flex-direction: row;
     overflow-x: auto;
+  }
+
+  .inventory-detail-panel {
+    grid-area: detail;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .inventory-grid-wrap {
+    grid-area: grid;
+    min-height: 320px;
   }
 
   .cat-side-btn {
@@ -387,9 +405,5 @@
 
   .inventory-slots-grid {
     grid-template-columns: repeat(4, 1fr);
-  }
-
-  .inventory-detail-panel {
-    width: 100%;
   }
 }

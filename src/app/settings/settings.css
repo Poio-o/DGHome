@@ -190,7 +190,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: url('/bg-dghome.jpg') center / cover no-repeat;
+  background: url('/bg-dghome.jpg') center / cover fixed no-repeat;
   overflow: auto;
 }
 
