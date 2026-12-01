@@ -13,6 +13,7 @@ import { Store } from './store/store';
 import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guards';
 import { DigimonDetailComponent } from './digimon-detail/digimon-detail';
+import { Digipedia } from './digipedia/digipedia';
 import { NotFound } from './not-found/not-found';
 
 export const routes: Routes = [
@@ -29,6 +30,7 @@ export const routes: Routes = [
   { path: 'digimon', component: Digimon, canActivate: [authGuard] },
   { path: 'digimons', redirectTo: 'digimon', pathMatch: 'full' },
   { path: 'digimon/:id', component: DigimonDetailComponent, canActivate: [authGuard] },
+  { path: 'digipedia', component: Digipedia, canActivate: [authGuard] },
   { path: 'settings', component: Settings, canActivate: [authGuard] },
   { path: '**', component: NotFound },
 ];

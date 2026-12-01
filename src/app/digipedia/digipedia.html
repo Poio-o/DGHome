@@ -1,0 +1,286 @@
+<div class="page-wrapper">
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-wrap" aria-label="DGHome Logo">
+      <app-icon name="logo-dino" class="logo-svg" />
+    </div>
+
+    <div class="banner-placeholder" aria-label="Banner de eventos">
+      <img src="/assets/banner.png" alt="BANNER" class="banner-img" />
+    </div>
+
+    <nav class="nav-buttons" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn" id="btn-digimon" type="button" routerLink="/digimon">Digimon</button>
+      <button class="nav-btn is-active" id="btn-digipedia" type="button" routerLink="/digipedia" aria-current="page">Digipedia</button>
+      <button class="nav-btn" id="btn-tienda" type="button" routerLink="/store">Tienda</button>
+      <button class="nav-btn" id="btn-objetos" type="button" routerLink="/inventory">Objetos</button>
+    </nav>
+  </header>
+
+  <div class="body-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Barra lateral">
+      <button class="sidebar-btn" id="btn-inicio" type="button" aria-label="Inicio" routerLink="/home">
+        <app-icon name="home" />
+      </button>
+      <button class="sidebar-btn" id="btn-perfil" type="button" aria-label="Perfil" routerLink="/profile">
+        <app-icon name="user" />
+      </button>
+      <button class="sidebar-btn" id="btn-notif" type="button" aria-label="Notificaciones">
+        <app-icon name="bell" />
+      </button>
+      <button class="sidebar-btn" id="btn-mensajes" type="button" aria-label="Mensajes">
+        <app-icon name="mail" />
+      </button>
+      <button class="sidebar-btn" id="btn-config" type="button" aria-label="Configuración" routerLink="/settings">
+        <app-icon name="settings" />
+      </button>
+    </aside>
+
+    <main class="digipedia-main cyber-scroll">
+      <!-- Barra -->
+      <section class="progress-panel">
+        <div class="progress-header">
+          <div class="title-block">
+            <h1 class="page-title">Digipedia</h1>
+            <p class="page-subtitle">Registro global de especies descubiertas</p>
+          </div>
+          <div class="progress-stats">
+            <span class="pill-tag accent">
+              Mostrando <strong>{{ filteredEntries().length }}</strong>
+            </span>
+            <span class="progress-count">
+              {{ encyclopediaService.summary().discoveredCount }} / {{ encyclopediaService.summary().totalSpecies }} descubiertos
+            </span>
+            <span class="progress-percent">
+              {{ encyclopediaService.summary().completionPercentage }}%
+            </span>
+          </div>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          [attr.aria-valuenow]="encyclopediaService.summary().completionPercentage"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="progress-fill" [style.width.%]="encyclopediaService.summary().completionPercentage"></div>
+        </div>
+      </section>
+
+      <!-- Buscador y filtros -->
+      <section class="filters-bar">
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input
+            type="text"
+            placeholder="Buscar especie, tipo o atributo..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); onFilterChange()"
+          />
+        </div>
+
+        <div class="filter-controls">
+          <label class="filter-field">
+            <span>Generación</span>
+            <select [ngModel]="filterGeneration()" (ngModelChange)="filterGeneration.set($event); onFilterChange()">
+              @for (gen of generationOptions(); track gen) {
+                <option [value]="gen">{{ gen === 'ALL' ? 'Todas' : gen }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Atributo</span>
+            <select [ngModel]="filterAttribute()" (ngModelChange)="filterAttribute.set($event); onFilterChange()">
+              @for (attr of attributeOptions(); track attr) {
+                <option [value]="attr">{{ attr === 'ALL' ? 'Todos' : attr }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Estado</span>
+            <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event); onFilterChange()">
+              <option value="ALL">Todos</option>
+              <option value="DISCOVERED">Descubiertos</option>
+              <option value="LOCKED">No descubiertos</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Ordenar</span>
+            <select [ngModel]="sortOption()" (ngModelChange)="sortOption.set($event); onFilterChange()">
+              <option value="generation-asc">Generación (Baby I → Mega)</option>
+              <option value="generation-desc">Generación (Mega → Baby I)</option>
+              <option value="name-asc">Nombre (A → Z)</option>
+              <option value="name-desc">Nombre (Z → A)</option>
+              <option value="status-unlocked">Descubiertos primero</option>
+              <option value="status-locked">No descubiertos primero</option>
+              <option value="attribute-asc">Atributo (A → Z)</option>
+            </select>
+          </label>
+
+          @if (hasActiveFilters()) {
+            <button type="button" class="btn-reset-filters" (click)="resetFilters()">
+              Limpiar
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- catalogo -->
+      @if (encyclopediaService.isLoading()) {
+        <div class="state-box">Cargando catálogo de la Digipedia...</div>
+      } @else if (encyclopediaService.errorMessage(); as errorMsg) {
+        <div class="state-box state-error">{{ errorMsg }}</div>
+      } @else if (filteredEntries().length === 0) {
+        <div class="state-box">No hay Digimons que coincidan con los filtros actuales.</div>
+      } @else {
+        <div #gridScrollContainer class="digipedia-grid-scroll cyber-scroll">
+          <section class="digipedia-grid">
+            @for (entry of paginatedEntries(); track entry.speciesId) {
+              <article
+                class="species-card"
+                [class.is-locked]="!entry.isUnlocked"
+                [class.is-unlocked]="entry.isUnlocked"
+                (click)="openDetail(entry)"
+                [attr.tabindex]="entry.isUnlocked ? 0 : -1"
+                (keydown.enter)="openDetail(entry)"
+                [title]="(entry.isUnlocked ? entry.name : '???') + ' · ' + entry.generation + ' · ' + entry.attribute + ' · ' + entry.type"
+              >
+                <div class="card-top-row">
+                  <span class="card-gen">{{ entry.generation }}</span>
+                  @if (!entry.isUnlocked) {
+                    <span class="locked-badge" title="Especie no descubierta">?</span>
+                  }
+                </div>
+
+                <div class="sprite-frame">
+                  <img
+                    [src]="entry.spriteUrl"
+                    [alt]="entry.isUnlocked ? entry.name : 'Especie desconocida'"
+                    class="species-sprite"
+                    [class.silhouette]="!entry.isUnlocked"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div class="card-info">
+                  <h2 class="species-name">{{ entry.isUnlocked ? entry.name : '???' }}</h2>
+                  <p class="species-meta">{{ entry.type }}</p>
+                  <p class="species-attr">{{ entry.attribute }}</p>
+                </div>
+              </article>
+            }
+          </section>
+        </div>
+
+        <!-- paginacion -->
+        @if (totalPages() > 1) {
+          <footer class="pagination-bar">
+            <button type="button" class="page-btn" [disabled]="currentPage() === 1" (click)="prevPage()">
+              ◀ Anterior
+            </button>
+            <span class="page-indicator">
+              Página <strong>{{ currentPage() }}</strong> de <strong>{{ totalPages() }}</strong>
+            </span>
+            <button type="button" class="page-btn" [disabled]="currentPage() === totalPages()" (click)="nextPage()">
+              Siguiente ▶
+            </button>
+          </footer>
+        }
+      }
+    </main>
+  </div>
+</div>
+
+<!-- Modal de digimon -->
+@if (selectedEntry(); as sel) {
+  <div class="modal-backdrop" (click)="closeDetail()">
+    <div class="detail-modal cyber-scroll" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" (click)="closeDetail()" aria-label="Cerrar">✕</button>
+
+      <div class="modal-hero">
+        <div class="modal-art-box">
+          <img [src]="sel.fullImageUrl || sel.spriteUrl" [alt]="sel.name" class="modal-art" />
+        </div>
+        <div class="modal-title-block">
+          <div class="modal-badges">
+            <span class="gen-pill">{{ sel.generation }}</span>
+            <span class="attr-pill" [ngClass]="attributeBadgeClass(sel.attribute)">{{ sel.attribute }}</span>
+            <span class="pill-tag">{{ sel.type }}</span>
+          </div>
+          <h2 class="modal-name">{{ sel.name }}</h2>
+          <p class="modal-lore">{{ sel.description || 'Sin descripción registrada en la base de datos.' }}</p>
+        </div>
+      </div>
+
+      @if (sel.baseStats; as stats) {
+        <section class="modal-section">
+          <h3 class="section-heading">Estadísticas Base</h3>
+          <div class="stats-grid">
+            <div class="stat-box"><span>HP</span><strong>{{ stats.hp }}</strong></div>
+            <div class="stat-box"><span>SP</span><strong>{{ stats.sp }}</strong></div>
+            <div class="stat-box"><span>ATQ</span><strong>{{ stats.atk }}</strong></div>
+            <div class="stat-box"><span>DEF</span><strong>{{ stats.def }}</strong></div>
+            <div class="stat-box"><span>INT</span><strong>{{ stats.int }}</strong></div>
+            <div class="stat-box"><span>ESP</span><strong>{{ stats.spi }}</strong></div>
+            <div class="stat-box"><span>VEL</span><strong>{{ stats.spd }}</strong></div>
+          </div>
+        </section>
+      }
+
+      <section class="modal-section evo-columns">
+        <div>
+          <h3 class="section-heading">Evoluciona desde</h3>
+          @if (sel.preEvolutions.length === 0) {
+            <p class="empty-evo">Etapa inicial o sin pre-evolución registrada.</p>
+          } @else {
+            <div class="evo-list">
+              @for (pre of sel.preEvolutions; track pre.pathId) {
+                <button
+                  type="button"
+                  class="evo-node"
+                  [class.is-clickable]="pre.isUnlocked"
+                  [disabled]="!pre.isUnlocked"
+                  (click)="openEvolutionDetail(pre)"
+                >
+                  <img [src]="pre.spriteUrl" [alt]="pre.isUnlocked ? pre.speciesName : 'Desconocido'" [class.silhouette]="!pre.isUnlocked" />
+                  <div class="evo-node-info">
+                    <strong>{{ pre.isUnlocked ? pre.speciesName : '???' }}</strong>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div>
+          <h3 class="section-heading">Puede digievolucionar a</h3>
+          @if (sel.evolutions.length === 0) {
+            <p class="empty-evo">Forma final sin evoluciones posteriores.</p>
+          } @else {
+            <div class="evo-list">
+              @for (evo of sel.evolutions; track evo.pathId) {
+                <button
+                  type="button"
+                  class="evo-node"
+                  [class.is-clickable]="evo.isUnlocked"
+                  [disabled]="!evo.isUnlocked"
+                  (click)="openEvolutionDetail(evo)"
+                >
+                  <img [src]="evo.spriteUrl" [alt]="evo.isUnlocked ? evo.speciesName : 'Desconocido'" [class.silhouette]="!evo.isUnlocked" />
+                  <div class="evo-node-info">
+                    <strong>{{ evo.isUnlocked ? evo.speciesName : '???' }}</strong>
+                    <small>Nv. {{ evo.requirements.minLevel }} · Amistad {{ evo.requirements.minFriendship }}</small>
+                  </div>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+}

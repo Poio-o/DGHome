@@ -1,0 +1,686 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.digipedia-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px;
+  overflow: hidden;
+  background: linear-gradient(rgba(8, 34, 58, 0.42), rgba(8, 34, 58, 0.5)),
+    url('/bg-dghome.jpg') center / cover fixed;
+  color: #e6f4ff;
+}
+
+/* Panel de progreso */
+.progress-panel {
+  flex-shrink: 0;
+  background: rgba(5, 23, 40, 0.88);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  padding: 12px 16px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.page-subtitle {
+  font-size: 12px;
+  color: #8cc4e8;
+}
+
+.progress-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.progress-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a9ddf7;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-percent {
+  font-size: 20px;
+  font-weight: 800;
+  color: #5ab8f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(3, 15, 27, 0.9);
+  border: 1px solid #174b6a;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #398ff0;
+  transition: width 0.3s ease;
+}
+
+/* Buscador, filtros y orden */
+.filters-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(5, 23, 40, 0.88);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  padding: 10px 14px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(3, 15, 27, 0.9);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  padding: 0 12px;
+  height: 36px;
+  width: 260px;
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: #398ff0;
+}
+
+.search-icon {
+  color: #398ff0;
+  font-size: 16px;
+}
+
+.search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 13px;
+  width: 100%;
+}
+
+.search-box input::placeholder {
+  color: #6a9eb8;
+}
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a9ddf7;
+}
+
+.filter-field select {
+  height: 34px;
+  background: rgba(3, 15, 27, 0.92);
+  color: #ffffff;
+  border: 1px solid #174b6a;
+  border-radius: 3px;
+  padding: 0 8px;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.filter-field select:focus,
+.filter-field select:hover {
+  border-color: #398ff0;
+}
+
+.btn-reset-filters {
+  height: 34px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  background: #0a1f33;
+  color: #a9ddf7;
+  border: 1px solid #174b6a;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-reset-filters:hover {
+  background: #174b6a;
+  color: #ffffff;
+}
+
+/* Contenedor con scroll estilizado */
+.digipedia-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.digipedia-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.species-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 10px 10px;
+  background: rgba(5, 23, 40, 0.85);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  text-align: center;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.05),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.species-card.is-unlocked {
+  cursor: pointer;
+}
+
+.species-card.is-unlocked:hover,
+.species-card.is-unlocked:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  border-color: #398ff0;
+  background: rgba(8, 38, 66, 0.92);
+}
+
+.species-card.is-locked {
+  opacity: 0.78;
+  background: rgba(4, 15, 28, 0.88);
+}
+
+.card-top-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 16px;
+}
+
+.card-gen {
+  font-size: 10px;
+  font-weight: 700;
+  color: #7dd3fc;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locked-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6a9eb8;
+  flex-shrink: 0;
+}
+
+.sprite-frame {
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 8px;
+}
+
+.species-sprite {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.silhouette {
+  filter: brightness(0) contrast(1.2);
+  opacity: 0.72;
+  user-select: none;
+  pointer-events: none;
+}
+
+.card-info {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(23, 75, 106, 0.55);
+}
+
+.species-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.species-meta {
+  font-size: 11px;
+  color: #a9ddf7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.species-attr {
+  font-size: 10px;
+  color: #6a9eb8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Badges para el modal de detalle */
+.gen-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(15, 54, 86, 0.95);
+  color: #a9ddf7;
+  border: 1px solid #2a7ab8;
+  white-space: nowrap;
+}
+
+.attr-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.attr-vaccine {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.attr-virus {
+  color: #f9a8d4;
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(236, 72, 153, 0.45);
+}
+
+.attr-data {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.attr-free {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+/* Estados y paginación */
+.state-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  background: rgba(5, 23, 40, 0.88);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  color: #a9ddf7;
+  font-size: 14px;
+}
+
+.state-error {
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.pagination-bar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 0;
+}
+
+.page-btn {
+  height: 34px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nav-text);
+  background: linear-gradient(180deg, var(--nav-top) 0%, var(--nav-mid) 55%, var(--nav-bot) 100%);
+  border: 2px solid var(--nav-border);
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.15);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.page-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-indicator {
+  font-size: 13px;
+  color: #a9ddf7;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-indicator strong {
+  color: #ffffff;
+}
+
+/* Modal de detalle */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 10, 20, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.detail-modal {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #061a2e;
+  border: 2px solid #398ff0;
+  border-radius: 4px;
+  padding: 22px;
+  color: #e6f4ff;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.65);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(3, 15, 27, 0.85);
+  border: 1px solid #174b6a;
+  color: #a9ddf7;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.modal-close:hover {
+  color: #ffffff;
+  border-color: #398ff0;
+  background: #0b2238;
+}
+
+.modal-hero {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-right: 32px;
+}
+
+.modal-art-box {
+  width: 140px;
+  height: 140px;
+  flex-shrink: 0;
+  background: rgba(3, 15, 27, 0.9);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.modal-art {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.modal-title-block {
+  min-width: 0;
+}
+
+.modal-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modal-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 8px 0 6px;
+}
+
+.modal-lore {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.modal-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(57, 143, 240, 0.25);
+}
+
+.section-heading {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #7dd3fc;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-box {
+  background: rgba(3, 15, 27, 0.85);
+  border: 1px solid #174b6a;
+  border-radius: 4px;
+  padding: 8px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #8cc4e8;
+}
+
+.stat-box strong {
+  font-size: 15px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.evo-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.evo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evo-node {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  color: #ffffff;
+  background: rgba(3, 15, 27, 0.85);
+  border: 1px solid #174b6a;
+  border-radius: 4px;
+  padding: 7px 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.evo-node.is-clickable {
+  cursor: pointer;
+}
+
+.evo-node.is-clickable:hover {
+  border-color: #398ff0;
+  background: rgba(11, 34, 56, 0.95);
+}
+
+.evo-node:disabled {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.evo-node img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.evo-node-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.evo-node-info small {
+  color: #8cc4e8;
+  font-size: 11px;
+}
+
+.empty-evo {
+  font-size: 12px;
+  color: #6a9eb8;
+}
+
+@media (max-width: 900px) {
+  .digipedia-main {
+    overflow-y: auto;
+    padding: 14px 16px;
+  }
+
+  .digipedia-grid-scroll {
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .evo-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 0;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

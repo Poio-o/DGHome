@@ -10,6 +10,7 @@ import {
   type PlayerDigimon,
 } from '../models/digimon.models';
 import { MOCK_DIGIMONS } from '../mocks/mock-data';
+import { EncyclopediaService } from './encyclopedia.service';
 
 
 @Injectable({
@@ -18,6 +19,7 @@ import { MOCK_DIGIMONS } from '../mocks/mock-data';
 export class DigimonService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/digimons`;
+  private readonly encyclopediaService = inject(EncyclopediaService);
 
   readonly myDigimons = signal<PlayerDigimon[]>([]);
   readonly selectedDigimon = signal<PlayerDigimon | null>(null);
@@ -186,6 +188,7 @@ export class DigimonService {
       )
       .pipe(
         tap((res) => {
+          this.encyclopediaService.invalidate();
           const evolved = res.data.digimon;
           this.myDigimons.update((list) =>
             list.map((d) => (d.id === digimonId ? evolved : d))
