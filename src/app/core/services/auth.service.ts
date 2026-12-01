@@ -37,7 +37,12 @@ export class AuthService {
   }
 
   public getProfile(): Observable<{ status: string; user: User }> {
-    return this.http.get<{ status: string; user: User }>(`${this.apiUrl}/me`);
+    return this.http.get<{ status: string; user: User }>(`${this.apiUrl}/me`).pipe(
+      tap(({ user }) => {
+        localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+        this.currentUser.set(user);
+      })
+    );
   }
 
   public logout(): void {

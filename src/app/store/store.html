@@ -1,0 +1,109 @@
+<div class="page-wrapper">
+  <header class="header">
+    <div class="logo-wrap" aria-label="DGHome Logo">
+      <app-icon name="logo-dino" class="logo-svg" />
+    </div>
+
+    <div class="banner-placeholder" aria-label="Banner de eventos">
+      <img src="/assets/banner.png" alt="BANNER" class="banner-img" />
+    </div>
+
+    <nav class="nav-buttons" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn" type="button" routerLink="/digimon">Digimon</button>
+      <button class="nav-btn" type="button">Digipedia</button>
+      <button class="nav-btn is-active" type="button" routerLink="/store" aria-current="page">Tienda</button>
+      <button class="nav-btn" type="button" routerLink="/inventory">Objetos</button>
+    </nav>
+  </header>
+
+  <div class="body-layout">
+    <aside class="sidebar" aria-label="Barra lateral">
+      <button class="sidebar-btn" type="button" aria-label="Inicio" routerLink="/home">
+        <app-icon name="home" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Perfil" routerLink="/profile">
+        <app-icon name="user" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Notificaciones">
+        <app-icon name="bell" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Mensajes">
+        <app-icon name="mail" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Configuración" routerLink="/settings">
+        <app-icon name="settings" />
+      </button>
+    </aside>
+
+    <main class="store-main">
+      <section class="store-toolbar" aria-label="Categorías de tienda y saldo">
+        <nav class="store-tabs" aria-label="Secciones de tienda">
+          @for (tab of tabs; track tab.id) {
+            <button
+              type="button"
+              class="store-tab"
+              [class.is-selected]="selectedTab() === tab.id"
+              [attr.aria-current]="selectedTab() === tab.id ? 'page' : null"
+              (click)="selectTab(tab.id)"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </nav>
+
+        <div class="wallet" aria-label="Saldo de monedas">
+          <div class="currency-balance">
+            <span class="currency-name">DigiStones</span>
+            <img src="/assets/currencies/digiStone.png" alt="" class="currency-icon" />
+            <strong>{{ currentUser()?.freeCurrency ?? '—' }}</strong>
+          </div>
+          <div class="currency-balance">
+            <span class="currency-name">DigiStars</span>
+            <img src="/assets/currencies/digiStar.png" alt="" class="currency-icon" />
+            <strong>{{ currentUser()?.premiumCurrency ?? '—' }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="store-content">
+        <nav class="store-categories" aria-label="Categorías de productos">
+          @for (category of categories; track category.id) {
+            <button
+              type="button"
+              class="category-button"
+              [class.is-selected]="selectedCategory() === category.id"
+              (click)="selectCategory(category.id)"
+            >
+              {{ category.label }}
+            </button>
+          }
+        </nav>
+
+        @if (selectedTab() === 'mega-offer' && selectedCategory() === 'starter-packs') {
+          <section class="product-grid" aria-label="Paquetes de inicio">
+            @for (product of products; track product.id) {
+              <article class="product-card">
+                <div class="product-art" aria-hidden="true">
+                  <span class="art-orbit orbit-one"></span>
+                  <span class="art-orbit orbit-two"></span>
+                  <span class="art-core"></span>
+                </div>
+                <h1 class="product-name">{{ product.name }}</h1>
+                <div class="product-price">
+                  <img src="/assets/currencies/digiStar.png" alt="" />
+                  <span>{{ product.price }}</span>
+                </div>
+                <button type="button" class="buy-button" (click)="notifyPurchaseUnavailable()">Comprar</button>
+              </article>
+            }
+          </section>
+        } @else {
+          <section class="store-placeholder" aria-live="polite">
+            <h1>{{ selectedTab() === 'mega-offer' ? 'Próximamente' : 'W.I.P.' }}</h1>
+            <p>Esta sección de la tienda estará disponible próximamente.</p>
+          </section>
+        }
+      </div>
+    </main>
+  </div>
+</div>

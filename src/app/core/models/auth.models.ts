@@ -3,6 +3,8 @@ export interface User {
   username: string;
   email: string;
   createdAt: string;
+  freeCurrency?: number;
+  premiumCurrency?: number;
 }
 
 export interface LoginCredentials {
