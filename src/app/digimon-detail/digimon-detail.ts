@@ -1,26 +1,11 @@
-import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  OnInit,
-  computed,
-  effect,
-  inject,
-  signal,
-  viewChild,
-  viewChildren,
-} from '@angular/core';
+import {Component, DestroyRef, ElementRef, OnInit, computed, effect, inject, signal, viewChild, viewChildren} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/components/icon/icon';
 import { DigimonService } from '../core/services/digimon.service';
 import { ToastService } from '../core/services/toast.service';
 import { AudioService } from '../core/services/audio.service';
-import type {
-  EvolutionBranchOption,
-  EvolutionDirection,
-  PlayerDigimon,
-} from '../core/models/digimon.models';
+import type {EvolutionBranchOption, EvolutionDirection, PlayerDigimon} from '../core/models/digimon.models';
 
 type DetailTab = 'stats' | 'evolution';
 
