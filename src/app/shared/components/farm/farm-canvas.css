@@ -23,6 +23,7 @@
   cursor: default;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
+  touch-action: none;
 }
 
 .farm-canvas:active {

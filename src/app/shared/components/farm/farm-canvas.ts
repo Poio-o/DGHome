@@ -15,18 +15,20 @@ import type { PlayerDigimon } from '../../../core/models/digimon.models';
         #canvas
         class="farm-canvas"
         (contextmenu)="onContextMenu($event)"
-        (mousedown)="onMouseDown($event)"
-        (mousemove)="onMouseMove($event)"
-        (mouseup)="onMouseUp($event)"
-        (mouseleave)="onMouseLeave()"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerCancel($event)"
+        (lostpointercapture)="onPointerCancel($event)"
+        (pointerleave)="onPointerLeave()"
         (wheel)="onWheel($event)"
         aria-label="Lienzo 2D con mapa de la Granja"
       ></canvas>
 
       <div class="controls-hint">
-        <span><strong>Click Izquierdo + Arrastrar:</strong> Mover mapa</span>
+        <span><strong>Arrastrar:</strong> Mover mapa</span>
         <span><strong>Rueda:</strong> Zoom</span>
-        <span><strong>Click Izquierdo:</strong> Interactuar con Digimon</span>
+        <span><strong>Clic / toque:</strong> Interactuar con Digimon</span>
       </div>
 
       @if (digimonService.isDemoMode()) {
@@ -64,7 +66,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
     private dragStartY = 0;
     private dragCameraStartX = 0;
     private dragCameraStartY = 0;
-    private dragButton = -1;
+    private activePointerId: number | null = null;
     private hasDragged = false;
 
     private bgImage: HTMLImageElement | null = null;
@@ -667,7 +669,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         ctx.restore();
     }
 
-    // INTERACCIÓN: CLICK IZQUIERDO (PANNING Y RAYCASTING 2D)
+    // INTERACCIÓN: PUNTERO (PANNING Y RAYCASTING 2D)
 
     onContextMenu(event: MouseEvent): void {
         event.preventDefault();
@@ -690,10 +692,10 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         }
     }
 
-    onMouseDown(event: MouseEvent): void {
-        if (event.button !== 0) return;
+    onPointerDown(event: PointerEvent): void {
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
 
-        this.dragButton = event.button;
+        this.activePointerId = event.pointerId;
         this.isDragging = true;
         this.hasDragged = false;
         this.dragStartX = event.clientX;
@@ -701,10 +703,11 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         this.dragCameraStartX = this.cameraX;
         this.dragCameraStartY = this.cameraY;
         this.canvasRef.nativeElement.style.cursor = 'grabbing';
+        this.canvasRef.nativeElement.setPointerCapture(event.pointerId);
     }
 
-    onMouseMove(event: MouseEvent): void {
-        if (this.isDragging && this.dragButton === 0) {
+    onPointerMove(event: PointerEvent): void {
+        if (this.isDragging && this.activePointerId === event.pointerId) {
             if (Math.hypot(event.clientX - this.dragStartX, event.clientY - this.dragStartY) > 3) {
                 this.hasDragged = true;
             }
@@ -717,6 +720,8 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
             this.clampCamera();
             return;
         }
+
+        if (event.pointerType !== 'mouse') return;
 
         const worldCoords = this.getWorldCoordinates(event);
         if (!worldCoords) return;
@@ -732,13 +737,11 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         this.canvasRef.nativeElement.style.cursor = hoveredEntity ? 'pointer' : 'default';
     }
 
-    onMouseUp(event: MouseEvent): void {
-        if (event.button !== 0 || !this.isDragging) return;
+    onPointerUp(event: PointerEvent): void {
+        if (this.activePointerId !== event.pointerId) return;
 
         const shouldSelect = !this.hasDragged;
-        this.isDragging = false;
-        this.dragButton = -1;
-        this.canvasRef.nativeElement.style.cursor = 'default';
+        this.finishPointerInteraction();
 
         if (shouldSelect) {
             const worldCoords = this.getWorldCoordinates(event);
@@ -753,10 +756,21 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         }
     }
 
-    onMouseLeave(): void {
-        this.isDragging = false;
-        this.dragButton = -1;
+    onPointerCancel(event: PointerEvent): void {
+        if (this.activePointerId === event.pointerId) {
+            this.finishPointerInteraction();
+        }
+    }
+
+    onPointerLeave(): void {
+        if (this.isDragging) return;
         this.entities.forEach((e) => (e.isHovered = false));
+        this.canvasRef.nativeElement.style.cursor = 'default';
+    }
+
+    private finishPointerInteraction(): void {
+        this.isDragging = false;
+        this.activePointerId = null;
         this.canvasRef.nativeElement.style.cursor = 'default';
     }
 
