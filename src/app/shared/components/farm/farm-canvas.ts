@@ -24,7 +24,7 @@ import type { PlayerDigimon } from '../../../core/models/digimon.models';
       ></canvas>
 
       <div class="controls-hint">
-        <span><strong>Click Derecho + Arrastrar:</strong> Mover mapa</span>
+        <span><strong>Click Izquierdo + Arrastrar:</strong> Mover mapa</span>
         <span><strong>Rueda:</strong> Zoom</span>
         <span><strong>Click Izquierdo:</strong> Interactuar con Digimon</span>
       </div>
@@ -64,7 +64,8 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
     private dragStartY = 0;
     private dragCameraStartX = 0;
     private dragCameraStartY = 0;
-    private dragButton = 0; // 0 izquierdo, 2 derecho
+    private dragButton = -1;
+    private hasDragged = false;
 
     private bgImage: HTMLImageElement | null = null;
     private bgImageLoaded = false;
@@ -666,7 +667,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         ctx.restore();
     }
 
-    // INTERACCIÓN: CLICK DERECHO (PANNING) Y CLICK IZQUIERDO (RAYCASTING 2D)
+    // INTERACCIÓN: CLICK IZQUIERDO (PANNING Y RAYCASTING 2D)
 
     onContextMenu(event: MouseEvent): void {
         event.preventDefault();
@@ -690,21 +691,24 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
     }
 
     onMouseDown(event: MouseEvent): void {
-        this.dragButton = event.button;
+        if (event.button !== 0) return;
 
-        // arrastra click derecho
-        if (event.button === 2) {
-            this.isDragging = true;
-            this.dragStartX = event.clientX;
-            this.dragStartY = event.clientY;
-            this.dragCameraStartX = this.cameraX;
-            this.dragCameraStartY = this.cameraY;
-            this.canvasRef.nativeElement.style.cursor = 'grabbing';
-        }
+        this.dragButton = event.button;
+        this.isDragging = true;
+        this.hasDragged = false;
+        this.dragStartX = event.clientX;
+        this.dragStartY = event.clientY;
+        this.dragCameraStartX = this.cameraX;
+        this.dragCameraStartY = this.cameraY;
+        this.canvasRef.nativeElement.style.cursor = 'grabbing';
     }
 
     onMouseMove(event: MouseEvent): void {
-        if (this.isDragging && this.dragButton === 2) {
+        if (this.isDragging && this.dragButton === 0) {
+            if (Math.hypot(event.clientX - this.dragStartX, event.clientY - this.dragStartY) > 3) {
+                this.hasDragged = true;
+            }
+
             const deltaX = (event.clientX - this.dragStartX) / this.zoom;
             const deltaY = (event.clientY - this.dragStartY) / this.zoom;
 
@@ -729,11 +733,14 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
     }
 
     onMouseUp(event: MouseEvent): void {
-        if (this.dragButton === 2) {
-            this.isDragging = false;
-            this.canvasRef.nativeElement.style.cursor = 'default';
-        } else if (event.button === 0) {
-            // Click izquierdo interaccion
+        if (event.button !== 0 || !this.isDragging) return;
+
+        const shouldSelect = !this.hasDragged;
+        this.isDragging = false;
+        this.dragButton = -1;
+        this.canvasRef.nativeElement.style.cursor = 'default';
+
+        if (shouldSelect) {
             const worldCoords = this.getWorldCoordinates(event);
             if (!worldCoords) return;
 
@@ -748,6 +755,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
 
     onMouseLeave(): void {
         this.isDragging = false;
+        this.dragButton = -1;
         this.entities.forEach((e) => (e.isHovered = false));
         this.canvasRef.nativeElement.style.cursor = 'default';
     }
