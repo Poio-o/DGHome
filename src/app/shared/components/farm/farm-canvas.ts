@@ -5,6 +5,15 @@ import { DigimonService } from '../../../core/services/digimon.service';
 import type { DigimonEntity, FloatingParticle, } from '../../../core/models/farm.models';
 import type { PlayerDigimon } from '../../../core/models/digimon.models';
 
+const GENERATION_SCALES: Record<string, number> = {
+    'Baby I': 0.8,
+    'Baby II': 0.85,
+    Rookie: 1.05,
+    Champion: 1.2,
+    Ultimate: 1.4,
+    Mega: 1.6,
+};
+
 @Component({
     selector: 'app-farm-canvas',
     standalone: true,
@@ -272,7 +281,6 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
 
     private syncEntitiesWithDigimons(digimons: PlayerDigimon[]): void {
         const farmDigimons = digimons.filter((d) => d.isFarmWalking && !d.isWalking);
-        const existingIds = new Set(this.entities.map((e) => e.data.id));
         const targetIds = new Set(farmDigimons.map((d) => d.id));
 
         this.entities = this.entities.filter((e) => targetIds.has(e.data.id));
@@ -282,8 +290,20 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         }
 
         farmDigimons.forEach((digimon) => {
-            if (!existingIds.has(digimon.id)) {
+            const entity = this.entities.find((e) => e.data.id === digimon.id);
+            if (!entity) {
                 this.entities.push(this.createEntityFromDigimon(digimon));
+                return;
+            }
+
+            const spriteChanged = entity.data.spriteUrl !== digimon.spriteUrl;
+            entity.data = digimon;
+            entity.scale = GENERATION_SCALES[digimon.generation] ?? 1;
+            if (spriteChanged) {
+                entity.image = null;
+                entity.imageLoaded = false;
+                entity.imageError = false;
+                this.loadSpriteForEntity(entity);
             }
         });
 
@@ -295,9 +315,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         const spawnX = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
         const spawnY = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
 
-        let scale = 1.0;
-        if (digimon.generation === 'Baby I' || digimon.generation === 'Baby II') scale = 0.75;
-        else if (digimon.generation === 'Ultimate' || digimon.generation === 'Mega') scale = 1.2;
+        const scale = GENERATION_SCALES[digimon.generation] ?? 1;
 
         const baseWorldSize = 84;
         const entity: DigimonEntity = {
@@ -570,7 +588,7 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         ctx.save();
         ctx.fillStyle = 'rgba(8, 20, 32, 0.45)';
         ctx.beginPath();
-        ctx.ellipse(entity.x, entity.y, entity.width * 0.45, entity.width * 0.18, 0, 0, Math.PI * 2);
+        ctx.ellipse(entity.x, entity.y - entity.height * 0.2, entity.width * 0.45, entity.width * 0.18, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
