@@ -220,7 +220,7 @@
                 @if (isLoadingTree()) {
                   <div class="tree-loading">Cargando árbol evolutivo...</div>
                 } @else {
-                  <div class="evo-tree-scroll cyber-scroll">
+                  <div class="evo-tree-scroll cyber-scroll" #treeScroll>
                     <div class="evo-tree-canvas" #treeCanvas>
                       <svg
                         class="evo-connectors-svg"

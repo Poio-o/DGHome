@@ -43,6 +43,7 @@ export class DigimonDetailComponent implements OnInit {
   private readonly audioService = inject(AudioService);
 
   readonly treeCanvas = viewChild<ElementRef<HTMLElement>>('treeCanvas');
+  readonly treeScroll = viewChild<ElementRef<HTMLElement>>('treeScroll');
   readonly baseSlot = viewChild<ElementRef<HTMLElement>>('baseSlot');
   readonly deEvoSlots = viewChildren<ElementRef<HTMLElement>>('deEvoSlot');
   readonly evoSlots = viewChildren<ElementRef<HTMLElement>>('evoSlot');
@@ -63,6 +64,7 @@ export class DigimonDetailComponent implements OnInit {
 
   private resizeObserver: ResizeObserver | null = null;
   private rafId: number | null = null;
+  private centerCurrentNodeOnLoad = false;
 
   readonly digimon = computed<PlayerDigimon | null>(() => {
     const id = this.digimonId();
@@ -148,13 +150,15 @@ export class DigimonDetailComponent implements OnInit {
     effect(() => {
       const tab = this.activeTab();
       const canvas = this.treeCanvas();
+      const scroll = this.treeScroll();
+      const isLoading = this.isLoadingTree();
       this.baseSlot();
       this.deEvoSlots();
       this.evoSlots();
       this.deEvolutions();
       this.evolutions();
 
-      if (tab !== 'evolution' || !canvas) {
+      if (tab !== 'evolution' || !canvas || !scroll || isLoading) {
         this.disconnectResizeObserver();
         this.connectorLines.set([]);
         return;
@@ -201,6 +205,7 @@ export class DigimonDetailComponent implements OnInit {
   }
 
   loadEvolutionTree(digimonId: string): void {
+    this.centerCurrentNodeOnLoad = true;
     this.isLoadingTree.set(true);
     this.digimonService.getEvolutions(digimonId).subscribe({
       next: (res) => {
@@ -267,8 +272,24 @@ export class DigimonDetailComponent implements OnInit {
     }
     this.rafId = requestAnimationFrame(() => {
       this.rafId = null;
+      if (this.centerCurrentNodeOnLoad) {
+        this.centerCurrentNodeOnLoad = false;
+        this.centerCurrentNodeInTree();
+      }
       this.computeConnectors();
     });
+  }
+
+  private centerCurrentNodeInTree(): void {
+    const scrollEl = this.treeScroll()?.nativeElement;
+    const baseEl = this.baseSlot()?.nativeElement;
+    if (!scrollEl || !baseEl) return;
+
+    const scrollRect = scrollEl.getBoundingClientRect();
+    const baseRect = baseEl.getBoundingClientRect();
+    const baseCenter = baseRect.top - scrollRect.top + scrollEl.scrollTop + baseRect.height / 2;
+    const centeredScrollTop = baseCenter - scrollEl.clientHeight / 2;
+    scrollEl.scrollTop = Math.max(0, Math.min(centeredScrollTop, scrollEl.scrollHeight - scrollEl.clientHeight));
   }
 
   private computeConnectors(): void {
