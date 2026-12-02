@@ -49,13 +49,9 @@ export class Inventory implements OnInit {
   });
 
   ngOnInit(): void {
+    this.inventoryService.selectItem(null);
     this.inventoryService.setCategory('CONSUMIBLES');
-    this.inventoryService.loadInventory().subscribe({
-      next: (items) => {
-        const found = items.find((i) => i.category === 'CONSUMIBLES') || items[0] || null;
-        this.inventoryService.selectItem(found);
-      },
-    });
+    this.inventoryService.loadInventory().subscribe();
     this.digimonService.loadMyDigimons().subscribe();
   }
 

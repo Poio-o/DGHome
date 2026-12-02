@@ -60,7 +60,7 @@
             <div
               class="inventory-slot"
               [class.has-item]="!!slot.item"
-              [class.is-active]="inventoryService.selectedItem()?.id === slot.item?.id"
+              [class.is-active]="!!slot.item && inventoryService.selectedItem()?.id === slot.item.id"
               (click)="slot.item && onSelectItem(slot.item)"
             >
               @if (slot.item; as itm) {
@@ -98,11 +98,10 @@
               <span class="meta-val">{{ current.obtentionDate || '27/08/2026' }}</span>
             </div>
 
-            <div class="item-divider"></div>
-
-            <p class="item-desc">
-              {{ current.description }}
-            </p>
+            <section class="item-description" aria-label="Descripción">
+              <h3>Descripción</h3>
+              <p class="item-desc">{{ current.description }}</p>
+            </section>
 
             <div class="item-action-area">
               <button type="button" class="btn-use-item" (click)="openUseModal()">

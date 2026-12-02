@@ -154,93 +154,116 @@
   background: rgba(6, 26, 46, 0.9);
   border: 2px solid #174b6a;
   border-radius: 4px;
-  padding: 24px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 16px;
+  gap: 14px;
   box-shadow: 0 8px 32px rgba(0, 10, 25, 0.5);
 }
 
 .item-stage {
   width: 100%;
-  aspect-ratio: 1.4;
+  aspect-ratio: 1.35;
+  background: rgba(3, 15, 27, 0.9);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .item-hero-img {
-  max-width: 75%;
-  max-height: 75%;
+  max-width: 90%;
+  max-height: 90%;
   object-fit: contain;
 }
 
 .item-name {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: 0.02em;
   margin: 0;
+  padding: 0 4px;
 }
 
 .item-meta-row {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  font-size: 13px;
+  font-size: 12px;
   color: #a9ddf7;
-  padding: 0 4px;
+  background: rgba(3, 15, 27, 0.7);
+  border: 1px solid #174b6a;
+  border-radius: 4px;
+  padding: 12px;
 }
 
 .item-meta-row .meta-val {
   color: #ffffff;
   font-weight: 600;
+  text-align: right;
 }
 
-.item-divider {
+.item-description {
   width: 100%;
-  height: 1px;
-  background: #174b6a;
+  box-sizing: border-box;
+  border: 1px solid #174b6a;
+  border-radius: 3px;
+  padding: 10px 12px;
+  background: rgba(3, 15, 27, 0.5);
+}
+
+.item-description h3 {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 0 6px;
 }
 
 .item-desc {
   font-size: 13px;
-  line-height: 1.5;
-  color: #a9ddf7;
+  line-height: 1.4;
+  color: #bde0fe;
   margin: 0;
-  max-width: 95%;
 }
 
 .item-action-area {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 2px;
 }
 
 .btn-use-item {
   width: 100%;
-  height: 42px;
+  height: 38px;
+  font-family: inherit;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  background: linear-gradient(180deg, #d8eefc 0%, #8ac4e8 100%);
-  color: #0d3050;
-  border: 2px solid #1a3a52;
+  color: var(--nav-text);
+  background: linear-gradient(180deg, var(--nav-top) 0%, var(--nav-mid) 55%, var(--nav-bot) 100%);
+  border: 2px solid var(--nav-border);
   cursor: pointer;
   transition: all 0.15s ease;
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(0, 0, 0, 0.15);
 }
 
 .btn-use-item:hover {
-  filter: brightness(1.08);
+  background: #0b2238;
+  color: #a9ddf7;
+  border-color: #398ff0;
+  box-shadow: 0 0 10px rgba(57, 143, 240, 0.4), inset 0 0 0 1px #398ff0;
 }
 
 .empty-card {
+  align-items: center;
   color: #a9ddf7;
   font-size: 13px;
   justify-content: center;
   min-height: 200px;
+  text-align: center;
 }
 
 /* Modal Digimon Selector */
@@ -256,11 +279,11 @@
 
 .modal-card {
   width: min(520px, 92vw);
-  background: #081f33;
-  border: 2px solid #398ff0;
-  border-radius: 6px;
-  padding: 20px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  background: rgba(6, 26, 46, 0.98);
+  border: 2px solid #174b6a;
+  border-radius: 4px;
+  padding: 18px;
+  box-shadow: 0 8px 32px rgba(0, 10, 25, 0.7);
 }
 
 .modal-header {
@@ -279,7 +302,7 @@
 .modal-close {
   background: none;
   border: none;
-  color: #398ff0;
+  color: #a9ddf7;
   font-size: 24px;
   cursor: pointer;
 }
@@ -353,10 +376,11 @@
 
 .modal-apply-btn {
   padding: 6px 14px;
-  background: linear-gradient(180deg, #d8eefc 0%, #8ac4e8 100%);
-  color: #0d3050;
-  border: 1px solid #1a3a52;
-  border-radius: 3px;
+  font-family: inherit;
+  background: linear-gradient(180deg, var(--nav-top) 0%, var(--nav-mid) 55%, var(--nav-bot) 100%);
+  color: var(--nav-text);
+  border: 2px solid var(--nav-border);
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;

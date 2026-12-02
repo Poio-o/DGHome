@@ -40,8 +40,7 @@ export class InventoryService {
 
         if (finalData.length > 0) {
           const current = this.selectedItem();
-          const found = current ? finalData.find((i) => i.id === current.id) : null;
-          this.selectedItem.set(found || finalData[0]);
+          this.selectedItem.set(current ? finalData.find((i) => i.id === current.id) ?? null : null);
         } else {
           this.selectedItem.set(null);
         }
@@ -51,7 +50,8 @@ export class InventoryService {
         console.warn('Error al conectar con backend de inventario, activando datos de prueba:', err);
         this.isDemoMode.set(true);
         this.items.set([...MOCK_INVENTORY_ITEMS]);
-        this.selectedItem.set(MOCK_INVENTORY_ITEMS[0]);
+        const current = this.selectedItem();
+        this.selectedItem.set(current ? MOCK_INVENTORY_ITEMS.find((i) => i.id === current.id) ?? null : null);
         this.isLoading.set(false);
         return of([...MOCK_INVENTORY_ITEMS]);
       })
