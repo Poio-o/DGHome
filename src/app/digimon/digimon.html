@@ -197,6 +197,20 @@
               <span class="mobile-team-count">{{ walkingDigimonCount() }}/{{ maxWalkingDigimons }}</span>
             </label>
 
+            <label class="farm-map-control">
+              <span>Mapa en Granja</span>
+              <select
+                class="farm-map-select"
+                [ngModel]="digi.farmMap || 'default'"
+                (ngModelChange)="changeDigimonMap(digi.id, $event)"
+                [disabled]="digi.isWalking"
+              >
+                @for (theme of farmService.availableThemes(); track theme.id) {
+                  <option [value]="theme.id">{{ theme.name }}</option>
+                }
+              </select>
+            </label>
+
             <div class="name-level-row">
               @if (isEditingNickname()) {
                 <form class="nickname-form" (ngSubmit)="saveNickname(digi.id)">

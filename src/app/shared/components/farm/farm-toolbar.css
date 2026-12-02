@@ -110,6 +110,66 @@
   color: #ffffff;
 }
 
+.selector-trigger {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  font-family: inherit;
+  color: #e8f5fc;
+  background: rgba(11, 34, 56, 0.92);
+  border: 2px solid #2a7ab8;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.15),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.selector-trigger:hover {
+  border-color: #398ff0;
+  filter: brightness(1.08);
+}
+
+.trigger-thumb {
+  width: 44px;
+  height: 26px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid rgba(168, 224, 255, 0.45);
+  flex-shrink: 0;
+}
+
+.trigger-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.trigger-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #80d0ff;
+}
+
+.trigger-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.trigger-arrow {
+  margin-left: 4px;
+  font-size: 12px;
+  color: #80d0ff;
+}
+
 @media (max-width: 768px) {
   .farm-hud {
     flex-direction: column;

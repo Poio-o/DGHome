@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import type { FarmThemeId } from '../models/farm.models';
 import {
   MAX_WALKING_DIGIMONS,
   type DigimonEvolutionsResponse,
@@ -134,6 +135,34 @@ export class DigimonService {
     const sel = this.selectedDigimon();
     if (sel && sel.id === digimonId) {
       this.selectedDigimon.set({ ...sel, isFarmWalking });
+    }
+  }
+
+  updateFarmMap(digimonId: string, farmMap: FarmThemeId): void {
+    const current = this.myDigimons().find((d) => d.id === digimonId);
+    if (!current) return;
+    const prevMap: FarmThemeId = current.farmMap ?? 'default';
+
+    this.setLocalFarmMap(digimonId, farmMap);
+
+    if (!this.isDemoMode()) {
+      this.http.patch(`${this.apiUrl}/${digimonId}`, { farmMap }).subscribe({
+        error: (err) => {
+          console.warn('Error al actualizar el mapa de granja:', err);
+          this.setLocalFarmMap(digimonId, prevMap);
+        },
+      });
+    }
+  }
+
+  private setLocalFarmMap(digimonId: string, farmMap: FarmThemeId): void {
+    this.myDigimons.update((list) =>
+      list.map((d) => (d.id === digimonId ? { ...d, farmMap } : d))
+    );
+
+    const sel = this.selectedDigimon();
+    if (sel && sel.id === digimonId) {
+      this.selectedDigimon.set({ ...sel, farmMap });
     }
   }
 

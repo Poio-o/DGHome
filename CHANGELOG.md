@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.5.0 - Pantalla de Mapas de Granja, Digimons Independientes y Textura Reactiva [SUB-15-2] [SUB-15-3]
+
+### Añadido
+- Nueva ruta protegida `/farms` y componente completo `Farms` (`src/app/farms/`) con diseño responsive a pantalla completa sin scroll, mostrando los 4 escenarios oficiales (*Pradera Digital*, *Llanura de Bestias*, *Nido Celeste*, *Volcán del Dragón*), sus miniaturas locales (`public/assets/farms/*.png`), descripción y contador de Digimons asignados a cada mapa.
+- Componente `FarmBackgroundSelectorComponent` (`src/app/shared/components/farm/farm-background-selector.ts`) con vista previa de miniaturas y suite de pruebas unitarias (`farm-background-selector.spec.ts`).
+- Botón de acceso directo en el HUD de la granja (`src/app/shared/components/farm/farm-toolbar.ts`) con miniatura del escenario activo para navegar a `/farms`.
+- Filtrado independiente de Digimons por mapa en `FarmCanvasComponent` (`farm-canvas.ts`) y `FarmToolbarComponent` (`(d.farmMap ?? 'default') === activeThemeId()`), con actualización reactiva de la textura de fondo y entidades en el Canvas 2D mediante Signals.
+- Selector **Mapa en Granja** en la ficha de cada Digimon (`src/app/digimon/digimon.html`, `digimon.ts`, `digimon.service.ts`) conectado a `PATCH /api/v1/digimons/:id` con rollback automático si falla la petición.
+
+### Archivos creados y modificados
+- `src/app/farms/farms.ts`, `farms.html`, `farms.css` - Pantalla de selección de mapas de la Digigranja.
+- `src/app/shared/components/farm/farm-background-selector.ts`, `farm-background-selector.css`, `farm-background-selector.spec.ts` - Selector visual de fondos y prueba unitaria.
+- `src/app/shared/components/farm/farm-toolbar.ts`, `farm-toolbar.css` - Botón con miniatura hacia `/farms` y contador filtrado por mapa.
+- `src/app/shared/components/farm/farm-canvas.ts` - Renderizado reactivo de textura de fondo y filtrado de entidades por mapa.
+- `src/app/core/models/farm.models.ts`, `digimon.models.ts` y `src/app/core/services/farm.service.ts`, `digimon.service.ts` - Soporte de `thumbnailUrl` y `farmMap`.
+- `src/app/digimon/digimon.ts`, `digimon.html`, `digimon.css` y `src/app/app.routes.ts` - Selector de mapa por Digimon y registro de `/farms`.
+
+---
+
 ## v0.4.0 - Tienda Virtual, Filtrado por Tipo y Selector de Cantidades [SUB-14-3]
 
 ### Añadido

@@ -1,3 +1,5 @@
+import type { FarmThemeId } from './farm.models';
+
 export interface PlayerDigimon {
   id: string;
   userId: string;
@@ -18,6 +20,7 @@ export interface PlayerDigimon {
   talent?: number;      // 0 a 100
   isFarmWalking: boolean;
   isWalking: boolean;
+  farmMap?: FarmThemeId;
 
   baseHp: number;
   baseSp: number;

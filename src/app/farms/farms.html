@@ -1,0 +1,87 @@
+<div class="page-wrapper">
+  <header class="header">
+    <div class="logo-wrap" aria-label="DGHome Logo">
+      <app-icon name="logo-dino" class="logo-svg" />
+    </div>
+
+    <div class="banner-placeholder" aria-label="Banner de eventos">
+      <img src="/assets/banner.png" alt="BANNER" class="banner-img" />
+    </div>
+
+    <nav class="nav-buttons" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn" type="button" routerLink="/digimon">Digimon</button>
+      <button class="nav-btn" type="button">Digipedia</button>
+      <button class="nav-btn" type="button" routerLink="/store">Tienda</button>
+      <button class="nav-btn" type="button" routerLink="/inventory">Objetos</button>
+    </nav>
+  </header>
+
+  <div class="body-layout">
+    <aside class="sidebar" aria-label="Barra lateral">
+      <button class="sidebar-btn" type="button" aria-label="Inicio" routerLink="/home">
+        <app-icon name="home" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Perfil" routerLink="/profile">
+        <app-icon name="user" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Notificaciones">
+        <app-icon name="bell" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Mensajes">
+        <app-icon name="mail" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Configuración" routerLink="/settings">
+        <app-icon name="settings" />
+      </button>
+    </aside>
+
+    <main class="farms-main" aria-label="Selector de mapas de la Digigranja">
+      <section class="farms-panel">
+        <header class="farms-header">
+          <div>
+            <h1 class="farms-title">Mapas de la Digigranja</h1>
+            <p class="farms-subtitle">Elige un escenario para entrar y gestionar sus Digimons independientes.</p>
+          </div>
+          <button type="button" class="back-farm-btn" routerLink="/home">
+            Volver a la Granja
+          </button>
+        </header>
+
+        <div class="farms-grid">
+          @for (theme of farmService.availableThemes(); track theme.id) {
+            <button
+              type="button"
+              class="farm-map-card"
+              [class.is-active]="theme.id === farmService.activeThemeId()"
+              (click)="enterMap(theme.id)"
+            >
+              <div class="farm-thumb-box">
+                <img
+                  [src]="theme.thumbnailUrl"
+                  [alt]="theme.name"
+                  class="farm-thumb"
+                  [class.is-bird]="theme.id === 'bird'"
+                />
+                <span class="farm-badge" [style.background]="theme.primaryColor">
+                  {{ theme.badge }}
+                </span>
+                <span class="farm-count-pill">
+                  {{ getDigimonCount(theme.id) }} Digimons
+                </span>
+                @if (theme.id === farmService.activeThemeId()) {
+                  <span class="farm-active-pill">Actual</span>
+                }
+              </div>
+
+              <div class="farm-card-body">
+                <strong class="farm-card-name">{{ theme.name }}</strong>
+                <span class="farm-card-desc">{{ theme.description }}</span>
+                <span class="farm-enter-cta">Entrar al mapa →</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

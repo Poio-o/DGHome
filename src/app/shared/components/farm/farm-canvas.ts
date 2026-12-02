@@ -114,7 +114,8 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
         // sincronizar digimon
         effect(() => {
             const digimons = this.digimonService.myDigimons();
-            this.syncEntitiesWithDigimons(digimons);
+            const activeMap = this.farmService.activeThemeId();
+            this.syncEntitiesWithDigimons(digimons, activeMap);
         });
 
         // seleccion digimon
@@ -279,8 +280,10 @@ export class FarmCanvasComponent implements OnInit, OnDestroy {
 
     // GESTIÓN DE ENTIDADES
 
-    private syncEntitiesWithDigimons(digimons: PlayerDigimon[]): void {
-        const farmDigimons = digimons.filter((d) => d.isFarmWalking && !d.isWalking);
+    private syncEntitiesWithDigimons(digimons: PlayerDigimon[], activeMap: string): void {
+        const farmDigimons = digimons.filter(
+            (d) => d.isFarmWalking && !d.isWalking && (d.farmMap ?? 'default') === activeMap
+        );
         const targetIds = new Set(farmDigimons.map((d) => d.id));
 
         this.entities = this.entities.filter((e) => targetIds.has(e.data.id));

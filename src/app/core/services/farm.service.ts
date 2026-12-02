@@ -11,6 +11,7 @@ export const FARM_THEMES: Record<FarmThemeId, FarmThemeConfig> = {
     name: 'Pradera Digital',
     badge: 'BOSQUE',
     iconName: 'home',
+    thumbnailUrl: '/assets/farms/DefaultFarm.png',
     cloudinaryUrl: `${CLOUDINARY_FARMS_BASE}/DefaultFarmHighRes.png`,
     world: { width: 2048, height: 1080 },
     bounds: {
@@ -28,6 +29,7 @@ export const FARM_THEMES: Record<FarmThemeId, FarmThemeConfig> = {
     name: 'Llanura de Bestias',
     badge: 'BESTIAS',
     iconName: 'star',
+    thumbnailUrl: '/assets/farms/BeastFarm.png',
     cloudinaryUrl: `${CLOUDINARY_FARMS_BASE}/BeastFarmHighRes.png`,
     world: { width: 2048, height: 1080 },
     bounds: {
@@ -45,6 +47,7 @@ export const FARM_THEMES: Record<FarmThemeId, FarmThemeConfig> = {
     name: 'Nido Celeste',
     badge: 'PÁJAROS',
     iconName: 'sparkle',
+    thumbnailUrl: '/assets/farms/BirdFarm.png',
     cloudinaryUrl: `${CLOUDINARY_FARMS_BASE}/BirdFarmHighRes.png`,
     world: { width: 2048, height: 1080 },
     bounds: {
@@ -62,6 +65,7 @@ export const FARM_THEMES: Record<FarmThemeId, FarmThemeConfig> = {
     name: 'Volcán del Dragón',
     badge: 'DRAGÓN',
     iconName: 'fire',
+    thumbnailUrl: '/assets/farms/DragonFarm.png',
     cloudinaryUrl: `${CLOUDINARY_FARMS_BASE}/DragonFarmHighRes.png`,
     world: { width: 2048, height: 1080 },
     bounds: {

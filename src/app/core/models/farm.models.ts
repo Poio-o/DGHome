@@ -19,6 +19,7 @@ export interface FarmThemeConfig {
   name: string;
   badge: string;
   iconName: string;
+  thumbnailUrl: string;
   cloudinaryUrl: string;
   world: WorldDimensions;
   bounds: WalkableBoundsPercent;

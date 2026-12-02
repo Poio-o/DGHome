@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DigimonService } from '../core/services/digimon.service';
+import { FarmService } from '../core/services/farm.service';
+import type { FarmThemeId } from '../core/models/farm.models';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/components/icon/icon';
 import { MAX_WALKING_DIGIMONS, type PlayerDigimon } from '../core/models/digimon.models';
@@ -16,6 +18,7 @@ import { MAX_WALKING_DIGIMONS, type PlayerDigimon } from '../core/models/digimon
 })
 export class Digimon implements OnInit {
   readonly digimonService = inject(DigimonService);
+  readonly farmService = inject(FarmService);
   private readonly toastService = inject(ToastService);
 
   readonly searchQuery = signal('');
@@ -104,6 +107,10 @@ export class Digimon implements OnInit {
   selectDigimon(d: PlayerDigimon): void {
     this.isEditingNickname.set(false);
     this.digimonService.selectedDigimon.set(d);
+  }
+
+  changeDigimonMap(digimonId: string, mapId: string): void {
+    this.digimonService.updateFarmMap(digimonId, mapId as FarmThemeId);
   }
 
   startNicknameEdit(nickname: string): void {
