@@ -69,7 +69,7 @@ export class DigimonDetailComponent implements OnInit {
   readonly digimon = computed<PlayerDigimon | null>(() => {
     const id = this.digimonId();
     const list = this.digimonService.myDigimons();
-    return list.find((d) => d.id === id) ?? this.digimonService.selectedDigimon();
+    return list.find((d) => d.id === id) ?? null;
   });
 
   readonly currentCombatStats = computed(() => {
@@ -185,6 +185,8 @@ export class DigimonDetailComponent implements OnInit {
       if (target) {
         this.digimonService.selectedDigimon.set(target);
         this.loadEvolutionTree(target.id);
+      } else {
+        this.router.navigate(['/404']);
       }
     });
   }

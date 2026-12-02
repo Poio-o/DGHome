@@ -32,5 +32,6 @@ export const routes: Routes = [
   { path: 'digimon/:id', component: DigimonDetailComponent, canActivate: [authGuard] },
   { path: 'digipedia', component: Digipedia, canActivate: [authGuard] },
   { path: 'settings', component: Settings, canActivate: [authGuard] },
+  { path: '404', component: NotFound },
   { path: '**', component: NotFound },
 ];
