@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.4.0 - Tienda Virtual, Filtrado por Tipo y Selector de Cantidades [SUB-14-3]
+
+### Añadido
+- Modelos tipados (`src/app/core/models/shop.models.ts`) y servicio `ShopService` (`src/app/core/services/shop.service.ts`) con Angular Signals (`items`, `balance`, `isLoading`, `isBuying`) conectado a `GET /shop/items`, `GET /users/balance` y `POST /shop/buy`.
+- Pantalla completa de Tienda (`src/app/store/`) con monedero en vivo de **Bits** y **Digirubíes** (renombrando los iconos a `public/assets/currencies/bits.png` y `digirubies.png`).
+- Menús independientes gobernados por un único estado reactivo (`activeSection`) entre las pestañas superiores (`Mega Oferta`, `Recursos`, `Tienda de eventos`) y laterales (`Paquetes de inicio`, `Paquetes de Digimon`, `Paquetes de recursos`, `Paquetes de granjero`, `Paquetes de coleccionista`).
+- Sub-filtro por tipo de objeto dentro de `Recursos` (`Todos`, `Comida`, `Curación`, `Chips`, `Paseo`, `Huevos`).
+- Tarjeta destacada para `Mega Oferta` y modal de confirmación de compra con desglose de contenido de paquetes, selector de cantidades (`-` / `+`) para productos apilables, cálculo dinámico del total y feedback sonoro (`success` / `error`) mediante `AudioService`.
+- Suite de 3 pruebas unitarias en `src/app/core/services/shop.service.spec.ts` verificando carga de catálogo, consulta de saldo y actualización automática tras la compra.
+
+### Archivos creados y modificados
+- `src/app/core/models/shop.models.ts` - Interfaces de productos, saldo y respuestas de compra.
+- `src/app/core/services/shop.service.ts` - Servicio HTTP reactivo de la tienda.
+- `src/app/core/services/shop.service.spec.ts` - Pruebas unitarias con `HttpTestingController`.
+- `src/app/store/store.ts`, `store.html`, `store.css` - Componente de tienda, filtros y modal de confirmación.
+- `public/assets/currencies/bits.png` y `public/assets/currencies/digirubies.png` - Iconos unificados de divisas.
+
+---
+
 ## v0.3.0 - Servicio de Audio con Control de Mute y Ganancia [SUB-12-1]
 
 ### Añadido

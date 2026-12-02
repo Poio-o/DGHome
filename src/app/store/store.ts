@@ -38,6 +38,7 @@ export class Store implements OnInit {
 
   readonly currentUser = this.authService.currentUser;
   readonly activeSection = signal<string>('starter-packs');
+  readonly activeResourceFilter = signal<string>('ALL');
   readonly confirmingProduct = signal<ShopItem | null>(null);
   readonly purchaseQuantity = signal<number>(1);
   readonly brokenImages = signal<Set<string>>(new Set());
@@ -56,14 +57,32 @@ export class Store implements OnInit {
     { id: 'collector-packs', label: 'Paquetes de coleccionista' },
   ];
 
+  readonly resourceFilters: StoreMenuOption[] = [
+    { id: 'ALL', label: 'Todos' },
+    { id: 'COMIDA', label: 'Comida' },
+    { id: 'CURACION', label: 'Curación' },
+    { id: 'CHIP_STATS', label: 'Chips' },
+    { id: 'POTENCIADOR_PASEO', label: 'Paseo' },
+    { id: 'HUEVO', label: 'Huevos' },
+  ];
+
   readonly displayedProducts = computed(() => {
     const section = this.activeSection();
     const targetCategories = SECTION_CATEGORY_MAP[section];
     if (!targetCategories) return [];
 
-    return this.shopService
+    const items = this.shopService
       .items()
       .filter((item) => targetCategories.includes(item.category));
+
+    if (section === 'resources') {
+      const filter = this.activeResourceFilter();
+      if (filter !== 'ALL') {
+        return items.filter((item) => item.category === filter);
+      }
+    }
+
+    return items;
   });
 
   readonly freeBalance = computed(
@@ -86,6 +105,10 @@ export class Store implements OnInit {
 
   selectSection(sectionId: string): void {
     this.activeSection.set(sectionId);
+  }
+
+  selectResourceFilter(filterId: string): void {
+    this.activeResourceFilter.set(filterId);
   }
 
   markImageBroken(itemId: string): void {

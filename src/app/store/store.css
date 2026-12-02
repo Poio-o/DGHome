@@ -570,3 +570,40 @@
 .product-card.is-featured .buy-button {
   max-width: 320px;
 }
+
+.store-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resource-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resource-filter-btn {
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nav-text);
+  background: linear-gradient(180deg, var(--nav-top), var(--nav-mid) 55%, var(--nav-bot));
+  border: 2px solid var(--nav-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.resource-filter-btn:hover {
+  filter: brightness(1.08);
+}
+
+.resource-filter-btn.is-selected {
+  color: #d7f2ff;
+  background: #0b2238;
+  border-color: #398ff0;
+  box-shadow: inset 0 0 0 2px #398ff0;
+}
