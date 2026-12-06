@@ -7,7 +7,8 @@ export type SoundEffectName =
   | 'rest'
   | 'level_up'
   | 'evolution'
-  | 'hatch';
+  | 'hatch'
+  | 'whistle';
 
 export type BgmTrackName = 'farm_ambient' | 'training_theme' | 'menu_theme';
 
@@ -118,6 +119,14 @@ export const SFX_CATALOG: Record<SoundEffectName, SoundEffectConfig> = {
     fallbackDurationMs: 200,
     fallbackType: 'sine',
   },
+  whistle: {
+    name: 'whistle',
+    src: '/assets/audio/sfx/whistle.mp3',
+    defaultVolume: 0.5,
+    fallbackFreq: 523.25,
+    fallbackDurationMs: 150,
+    fallbackType: 'sine',
+  }
 };
 
 export const BGM_CATALOG: Record<BgmTrackName, BgmTrackConfig> = {

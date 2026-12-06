@@ -50,6 +50,7 @@ import { DigimonService } from '../../../core/services/digimon.service';
         <button
           type="button"
           class="ctrl-btn btn-gather"
+          data-no-click-sfx
           (click)="farmService.callAllToCenter()"
           title="Llamar a todos los Digimons al centro"
         >

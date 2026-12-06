@@ -1,7 +1,8 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import type { FarmThemeConfig, FarmThemeId } from '../models/farm.models';
 import type { PlayerDigimon } from '../models/digimon.models';
+import { AudioService } from './audio.service';
 
 const CLOUDINARY_FARMS_BASE = `${environment.cloudinaryBaseUrl}/image/upload/v1795464179/DGImages/Farms`;
 
@@ -84,6 +85,9 @@ export const FARM_THEMES: Record<FarmThemeId, FarmThemeConfig> = {
   providedIn: 'root',
 })
 export class FarmService {
+
+  private readonly audioService = inject(AudioService);
+
   readonly activeThemeId = signal<FarmThemeId>('default');
 
   readonly activeTheme = computed<FarmThemeConfig>(() => FARM_THEMES[this.activeThemeId()]);
@@ -96,6 +100,10 @@ export class FarmService {
 
   readonly selectedEntity = signal<PlayerDigimon | null>(null);
 
+  ngOnInit(): void {
+    this.audioService.preloadSfx(['whistle']);
+  }
+
   setTheme(themeId: FarmThemeId): void {
     if (FARM_THEMES[themeId]) {
       this.activeThemeId.set(themeId);
@@ -103,6 +111,7 @@ export class FarmService {
   }
 
   callAllToCenter(): void {
+    this.audioService.playSfx('whistle');
     this.callToCenterTrigger.update((n) => n + 1);
   }
 
