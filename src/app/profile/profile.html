@@ -42,8 +42,12 @@
             <button class="profile-tab is-selected" type="button" aria-current="page" routerLink="/profile">Profile</button>
             <button class="profile-tab" type="button" routerLink="/my-friends">My Friends</button>
             <button class="profile-tab" type="button" routerLink="/find-friends">Add Friends</button>
+            <button class="profile-tab" type="button" routerLink="/trades">Trades</button>
           </div>
-          <div class="profile-uid">UID: {{ currentUser()?.id ?? 'Cargando...' }}</div>
+          <div class="profile-uid">
+            UID: {{ currentUser()?.id ?? 'Cargando...' }} ·
+            Intercambios mes: {{ tradeService.monthlyWebTradesLeft() }}/{{ tradeService.monthlyWebTradesLimit() }} disponibles
+          </div>
           <div class="profile-tools">
             <button class="profile-tab profile-tool" type="button">Social Media Settings</button>
             <button
