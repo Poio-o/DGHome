@@ -103,13 +103,58 @@
       class="edit-info-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Editar información del perfil"
+      aria-labelledby="edit-info-title"
       (click)="$event.stopPropagation()"
     >
-      <button class="edit-info-option edit-profile-picture" type="button">Change Profile Picture</button>
-      <button class="edit-info-option edit-banner-picture" type="button">Change Banner Picture</button>
-      <button class="edit-info-option edit-bio" type="button" (click)="openEditBioModal()">Edit Bio</button>
-      <button class="edit-info-option edit-digimon-lineup" type="button">Change Digimon Lineup</button>
+      <header class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-tag">Perfil</span>
+          <h2 class="modal-title" id="edit-info-title">Personalizar perfil</h2>
+        </div>
+        <button class="modal-close" type="button" aria-label="Cerrar menú" (click)="closeEditInfoModal()">
+          ✕
+        </button>
+      </header>
+
+      <div class="edit-info-list">
+        <button class="edit-info-option edit-bio is-available" type="button" (click)="openEditBioModal()">
+          <span class="option-icon" aria-hidden="true">✎</span>
+          <span class="option-content">
+            <span class="option-title">Editar biografía</span>
+            <span class="option-desc">Actualiza tu descripción de entrenador</span>
+          </span>
+          <span class="option-badge option-badge-active">Editar</span>
+        </button>
+
+        <button class="edit-info-option edit-profile-picture" type="button">
+          <span class="option-icon" aria-hidden="true">
+            <app-icon name="user" />
+          </span>
+          <span class="option-content">
+            <span class="option-title">Cambiar foto de perfil</span>
+            <span class="option-desc">Elige un avatar para tu tarjeta</span>
+          </span>
+          <span class="option-badge">Pronto</span>
+        </button>
+
+        <button class="edit-info-option edit-banner-picture" type="button">
+          <span class="option-icon" aria-hidden="true">🖼</span>
+          <span class="option-content">
+            <span class="option-title">Cambiar portada</span>
+            <span class="option-desc">Personaliza el fondo de tu cabecera</span>
+          </span>
+          <span class="option-badge">Pronto</span>
+        </button>
+
+        <button class="edit-info-option edit-digimon-lineup" type="button">
+          <span class="option-icon" aria-hidden="true">★</span>
+          <span class="option-content">
+            <span class="option-title">Digimon destacados</span>
+            <span class="option-desc">Selecciona hasta 6 compañeros visibles</span>
+          </span>
+          <span class="option-badge">Pronto</span>
+        </button>
+      </div>
     </section>
   </div>
 }
@@ -123,20 +168,43 @@
       aria-labelledby="edit-bio-title"
       (click)="$event.stopPropagation()"
     >
-      <h2 class="edit-bio-title" id="edit-bio-title">Edit Bio</h2>
-      <textarea
-        class="edit-bio-input"
-        aria-label="Enter your new bio"
-        placeholder="Enter your new bio"
-        [value]="bioDraft()"
-        (input)="onBioInput($event)"
-      ></textarea>
+      <header class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-tag modal-tag-bio">Biografía</span>
+          <h2 class="edit-bio-title" id="edit-bio-title">Editar biografía</h2>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          aria-label="Cerrar editor de biografía"
+          (click)="closeEditBioModal()"
+          [disabled]="isSavingBio()"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="edit-bio-field">
+        <textarea
+          class="edit-bio-input"
+          aria-label="Escribe tu nueva biografía"
+          placeholder="Cuéntale a otros entrenadores sobre tu equipo, tus metas o tus Digimon favoritos..."
+          maxlength="300"
+          [value]="bioDraft()"
+          (input)="onBioInput($event)"
+        ></textarea>
+        <div class="edit-bio-meta">
+          <span class="edit-bio-hint">Visible en tu tarjeta pública de entrenador</span>
+          <span class="edit-bio-counter">{{ bioDraft().length }}/300</span>
+        </div>
+      </div>
+
       <div class="edit-bio-actions">
         <button class="edit-bio-button edit-bio-cancel" type="button" (click)="closeEditBioModal()" [disabled]="isSavingBio()">
-          Cancel
+          Cancelar
         </button>
         <button class="edit-bio-button edit-bio-confirm" type="button" (click)="saveBio()" [disabled]="isSavingBio()">
-          {{ isSavingBio() ? 'Saving...' : 'Confirm' }}
+          {{ isSavingBio() ? 'Guardando...' : 'Guardar cambios' }}
         </button>
       </div>
     </section>
