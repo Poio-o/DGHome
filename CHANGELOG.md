@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.6.0 - Buzón y Mesa de Intercambios Online con Límite Mensual [SUB-20-2]
+
+### Añadido
+- Modelos tipados (`src/app/core/models/trade.models.ts`) y servicio reactivo `TradeService` (`src/app/core/services/trade.service.ts`) con Signals (`monthlyWebTradesLeft`, `incoming`, `outgoing`, `history`, `partners`) conectado a `/trades/offer`, `/trades/pending`, `/trades/accept`, `/trades/reject` y `/trades/partners`.
+- Nueva ruta protegida `/trades` (`src/app/app.routes.ts`) y componente `Trades` (`src/app/trades/`) con:
+  - Indicador permanente de cupo mensual (`X/3 disponibles`) y alertas visuales de último intercambio o bloqueo al alcanzar `0/3`.
+  - Bandeja de ofertas recibidas y enviadas con **previsualización comparativa** lado a lado (sprites, nombres, nivel y stats totales) y acciones para aceptar, rechazar o cancelar.
+  - Mesa de nueva oferta con selección de tu Digimon (bloqueando visualmente los que están `isWalking`), buscador de entrenadores por username y comparativa previa al envío.
+- Contador de intercambios mensuales disponibles y acceso directo `Trades` en el perfil (`src/app/profile/profile.html`, `profile.ts`).
+- Suite de 3 pruebas unitarias en `src/app/core/services/trade.service.spec.ts` cubriendo carga de pendientes, aceptación con descuento de cupo y rechazo/cancelación.
+
+### Archivos creados y modificados
+- `src/app/core/models/trade.models.ts`, `src/app/core/services/trade.service.ts`, `trade.service.spec.ts` - Modelos, servicio HTTP y tests de intercambios.
+- `src/app/trades/trades.ts`, `trades.html`, `trades.css` - Componente completo de Buzón y Mesa de Intercambios.
+- `src/app/profile/profile.ts`, `profile.html` y `src/app/app.routes.ts` - Contador mensual en perfil y registro de ruta `/trades`.
+
+---
+
 ## v0.5.0 - Pantalla de Mapas de Granja, Digimons Independientes y Textura Reactiva [SUB-15-2] [SUB-15-3]
 
 ### Añadido

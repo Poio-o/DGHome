@@ -11,6 +11,7 @@ import { Digimon } from './digimon/digimon';
 import { Settings } from './settings/settings';
 import { Store } from './store/store';
 import { Farms } from './farms/farms';
+import { Trades } from './trades/trades';
 import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guards';
 import { DigimonDetailComponent } from './digimon-detail/digimon-detail';
@@ -29,6 +30,7 @@ export const routes: Routes = [
   { path: 'inventory', component: Inventory, canActivate: [authGuard] },
   { path: 'store', component: Store, canActivate: [authGuard] },
   { path: 'farms', component: Farms, canActivate: [authGuard] },
+  { path: 'trades', component: Trades, canActivate: [authGuard] },
   { path: 'digimon', component: Digimon, canActivate: [authGuard] },
   { path: 'digimons', redirectTo: 'digimon', pathMatch: 'full' },
   { path: 'digimon/:id', component: DigimonDetailComponent, canActivate: [authGuard] },

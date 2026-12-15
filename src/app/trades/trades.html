@@ -1,0 +1,345 @@
+<div class="page-wrapper">
+  <header class="header">
+    <div class="logo-wrap" aria-label="DGHome Logo">
+      <app-icon name="logo-dino" class="logo-svg" />
+    </div>
+
+    <div class="banner-placeholder" aria-label="Banner de eventos">
+      <img src="/assets/banner.png" alt="BANNER" class="banner-img" />
+    </div>
+
+    <nav class="nav-buttons" role="navigation" aria-label="Menú principal">
+      <button class="nav-btn" type="button" routerLink="/digimon">Digimon</button>
+      <button class="nav-btn" type="button" routerLink="/digipedia">Digipedia</button>
+      <button class="nav-btn" type="button" routerLink="/store">Tienda</button>
+      <button class="nav-btn" type="button" routerLink="/inventory">Objetos</button>
+    </nav>
+  </header>
+
+  <div class="body-layout">
+    <aside class="sidebar" aria-label="Barra lateral">
+      <button class="sidebar-btn" type="button" aria-label="Inicio" routerLink="/home">
+        <app-icon name="home" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Perfil" routerLink="/profile">
+        <app-icon name="user" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Notificaciones">
+        <app-icon name="bell" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Mensajes" aria-current="page" routerLink="/trades">
+        <app-icon name="mail" />
+      </button>
+      <button class="sidebar-btn" type="button" aria-label="Configuración" routerLink="/settings">
+        <app-icon name="settings" />
+      </button>
+    </aside>
+
+    <main class="trades-main" aria-label="Mesa de Intercambios Online">
+      <section class="trades-shell">
+        <header class="trades-header">
+          <div>
+            <h1 class="trades-title">Buzón y Mesa de Intercambios</h1>
+            <p class="trades-subtitle">Intercambia Digimons a distancia con otros entrenadores.</p>
+          </div>
+
+          <div
+            class="quota-pill"
+            [class.is-warning]="isLastTrade()"
+            [class.is-exhausted]="isQuotaExhausted()"
+          >
+            <span>Intercambios este mes:</span>
+            <strong>{{ tradeService.monthlyWebTradesLeft() }}/{{ tradeService.monthlyWebTradesLimit() }} disponibles</strong>
+          </div>
+        </header>
+
+        @if (isQuotaExhausted()) {
+          <div class="quota-alert is-danger" role="alert">
+            Has alcanzado el límite mensual de 3 intercambios completados. Podrás volver a intercambiar el día 1 del próximo mes.
+          </div>
+        } @else if (isLastTrade()) {
+          <div class="quota-alert is-warn" role="status">
+            Aviso: solo te queda 1 intercambio disponible este mes.
+          </div>
+        }
+
+        <nav class="trades-tabs" aria-label="Vistas de intercambio">
+          <button
+            type="button"
+            class="trade-tab-btn"
+            [class.is-active]="activeTab() === 'inbox'"
+            (click)="selectTab('inbox')"
+          >
+            Bandeja ({{ tradeService.incoming().length + tradeService.outgoing().length }})
+          </button>
+          <button
+            type="button"
+            class="trade-tab-btn"
+            [class.is-active]="activeTab() === 'create'"
+            (click)="selectTab('create')"
+          >
+            Nueva Oferta
+          </button>
+          <button type="button" class="trade-tab-btn back-btn" routerLink="/profile">
+            Volver al Perfil
+          </button>
+        </nav>
+
+        @if (activeTab() === 'inbox') {
+          <div class="inbox-sections">
+            <section class="trade-group">
+              <h2>Ofertas Recibidas ({{ tradeService.incoming().length }})</h2>
+              @if (tradeService.incoming().length === 0) {
+                <p class="empty-msg">No tienes ofertas pendientes por revisar.</p>
+              } @else {
+                <div class="trade-cards">
+                  @for (trade of tradeService.incoming(); track trade.id) {
+                    <article class="trade-card">
+                      <div class="trade-card-meta">
+                        <span>De <strong>&#64;{{ trade.senderUser.username }}</strong></span>
+                        <span class="trade-date">{{ trade.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                      </div>
+
+                      <div class="compare-grid">
+                        <div class="compare-side">
+                          <span class="side-label">Recibes</span>
+                          @if (trade.senderDigimon; as sDigi) {
+                            <img [src]="sDigi.spriteUrl" [alt]="sDigi.nickname" class="compare-sprite" />
+                            <strong>{{ sDigi.nickname }}</strong>
+                            <span class="side-sub">{{ sDigi.speciesName }} · Lv.{{ sDigi.level }}</span>
+                            <div class="mini-stats">
+                              <span>HP {{ sDigi.totalStats.totalHp }}</span>
+                              <span>ATK {{ sDigi.totalStats.totalAtk }}</span>
+                              <span>DEF {{ sDigi.totalStats.totalDef }}</span>
+                              <span>SPD {{ sDigi.totalStats.totalSpd }}</span>
+                            </div>
+                          }
+                        </div>
+
+                        <div class="compare-arrow">⇄</div>
+
+                        <div class="compare-side">
+                          <span class="side-label">Entregas</span>
+                          @if (trade.receiverDigimon; as rDigi) {
+                            <img [src]="rDigi.spriteUrl" [alt]="rDigi.nickname" class="compare-sprite" />
+                            <strong>{{ rDigi.nickname }}</strong>
+                            <span class="side-sub">{{ rDigi.speciesName }} · Lv.{{ rDigi.level }}</span>
+                            <div class="mini-stats">
+                              <span>HP {{ rDigi.totalStats.totalHp }}</span>
+                              <span>ATK {{ rDigi.totalStats.totalAtk }}</span>
+                              <span>DEF {{ rDigi.totalStats.totalDef }}</span>
+                              <span>SPD {{ rDigi.totalStats.totalSpd }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="trade-actions">
+                        <button
+                          type="button"
+                          class="btn-accept"
+                          [disabled]="isQuotaExhausted() || tradeService.isSubmitting()"
+                          (click)="acceptOffer(trade.id)"
+                        >
+                          Aceptar Intercambio
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-reject"
+                          [disabled]="tradeService.isSubmitting()"
+                          (click)="rejectOffer(trade.id, true)"
+                        >
+                          Rechazar
+                        </button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+
+            <section class="trade-group">
+              <h2>Ofertas Enviadas ({{ tradeService.outgoing().length }})</h2>
+              @if (tradeService.outgoing().length === 0) {
+                <p class="empty-msg">No has enviado ninguna oferta pendiente.</p>
+              } @else {
+                <div class="trade-cards">
+                  @for (trade of tradeService.outgoing(); track trade.id) {
+                    <article class="trade-card">
+                      <div class="trade-card-meta">
+                        <span>Para <strong>&#64;{{ trade.receiverUser.username }}</strong></span>
+                        <span class="status-pill">{{ trade.status }}</span>
+                      </div>
+
+                      <div class="compare-grid">
+                        <div class="compare-side">
+                          <span class="side-label">Ofreces</span>
+                          @if (trade.senderDigimon; as sDigi) {
+                            <img [src]="sDigi.spriteUrl" [alt]="sDigi.nickname" class="compare-sprite" />
+                            <strong>{{ sDigi.nickname }}</strong>
+                            <span class="side-sub">{{ sDigi.speciesName }} · Lv.{{ sDigi.level }}</span>
+                          }
+                        </div>
+                        <div class="compare-arrow">⇄</div>
+                        <div class="compare-side">
+                          <span class="side-label">Solicitas</span>
+                          @if (trade.receiverDigimon; as rDigi) {
+                            <img [src]="rDigi.spriteUrl" [alt]="rDigi.nickname" class="compare-sprite" />
+                            <strong>{{ rDigi.nickname }}</strong>
+                            <span class="side-sub">{{ rDigi.speciesName }} · Lv.{{ rDigi.level }}</span>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="trade-actions">
+                        <button
+                          type="button"
+                          class="btn-reject"
+                          [disabled]="tradeService.isSubmitting()"
+                          (click)="rejectOffer(trade.id, false)"
+                        >
+                          Cancelar Oferta
+                        </button>
+                      </div>
+                    </article>
+                  }
+                </div>
+              }
+            </section>
+
+            @if (tradeService.history().length > 0) {
+              <section class="trade-group">
+                <h2>Historial Reciente</h2>
+                <div class="history-list">
+                  @for (item of tradeService.history(); track item.id) {
+                    <div class="history-row">
+                      <span>
+                        <strong>&#64;{{ item.senderUser.username }}</strong> ({{ item.senderDigimon?.nickname }})
+                        ⇄
+                        <strong>&#64;{{ item.receiverUser.username }}</strong> ({{ item.receiverDigimon?.nickname }})
+                      </span>
+                      <span class="status-pill" [class.is-accepted]="item.status === 'ACCEPTED'">
+                        {{ item.status }}
+                      </span>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+        } @else {
+          <div class="create-layout">
+            <section class="picker-col">
+              <h2>1. Tu Digimon a ofrecer</h2>
+              <div class="digi-picker-grid">
+                @for (d of digimonService.myDigimons(); track d.id) {
+                  <button
+                    type="button"
+                    class="picker-item"
+                    [class.is-selected]="selectedMyDigimon()?.id === d.id"
+                    [class.is-blocked]="d.isWalking"
+                    (click)="pickMyDigimon(d)"
+                  >
+                    <img [src]="d.spriteUrl" [alt]="d.nickname" />
+                    <div class="picker-info">
+                      <strong>{{ d.nickname }}</strong>
+                      <span>Lv.{{ d.level }}</span>
+                    </div>
+                    @if (d.isWalking) {
+                      <span class="walking-tag">En móvil</span>
+                    }
+                  </button>
+                }
+              </div>
+            </section>
+
+            <section class="picker-col">
+              <h2>2. Entrenador y Digimon solicitado</h2>
+              <div class="partner-search">
+                <input
+                  type="text"
+                  [ngModel]="partnerQuery()"
+                  (ngModelChange)="partnerQuery.set($event)"
+                  placeholder="Buscar por username..."
+                  class="search-input"
+                />
+                <button type="button" class="search-btn" (click)="searchPartners()">Buscar</button>
+              </div>
+
+              <div class="partner-list">
+                @for (partner of tradeService.partners(); track partner.id) {
+                  <button
+                    type="button"
+                    class="partner-chip"
+                    [class.is-selected]="selectedPartner()?.id === partner.id"
+                    (click)="pickPartner(partner)"
+                  >
+                    &#64;{{ partner.username }} ({{ partner.digimons.length }})
+                  </button>
+                }
+              </div>
+
+              @if (selectedPartner(); as partner) {
+                <div class="digi-picker-grid">
+                  @if (partner.digimons.length === 0) {
+                    <p class="empty-msg">Este entrenador no tiene Digimons disponibles.</p>
+                  } @else {
+                    @for (digi of partner.digimons; track digi.id) {
+                      <button
+                        type="button"
+                        class="picker-item"
+                        [class.is-selected]="selectedPartnerDigimon()?.id === digi.id"
+                        (click)="pickPartnerDigimon(digi)"
+                      >
+                        <img [src]="digi.spriteUrl" [alt]="digi.nickname" />
+                        <div class="picker-info">
+                          <strong>{{ digi.nickname }}</strong>
+                          <span>Lv.{{ digi.level }}</span>
+                        </div>
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </section>
+
+            <section class="preview-bar">
+              <div class="compare-grid">
+                <div class="compare-side">
+                  <span class="side-label">Ofreces</span>
+                  @if (selectedMyDigimon(); as mine) {
+                    <img [src]="mine.spriteUrl" [alt]="mine.nickname" class="compare-sprite" />
+                    <strong>{{ mine.nickname }}</strong>
+                    <span class="side-sub">{{ mine.speciesName }} · Lv.{{ mine.level }}</span>
+                  } @else {
+                    <span class="side-sub">Selecciona tu Digimon</span>
+                  }
+                </div>
+                <div class="compare-arrow">⇄</div>
+                <div class="compare-side">
+                  <span class="side-label">Pides</span>
+                  @if (selectedPartnerDigimon(); as target) {
+                    <img [src]="target.spriteUrl" [alt]="target.nickname" class="compare-sprite" />
+                    <strong>{{ target.nickname }}</strong>
+                    <span class="side-sub">{{ target.speciesName }} · Lv.{{ target.level }}</span>
+                  } @else {
+                    <span class="side-sub">Selecciona Digimon objetivo</span>
+                  }
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="btn-accept send-offer-btn"
+                [disabled]="!canSubmitOffer()"
+                (click)="submitOffer()"
+              >
+                {{ tradeService.isSubmitting() ? 'Enviando...' : 'Enviar Oferta de Intercambio' }}
+              </button>
+            </section>
+          </div>
+        }
+      </section>
+    </main>
+  </div>
+</div>

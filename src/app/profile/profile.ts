@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
+import { TradeService } from '../core/services/trade.service';
 import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/components/icon/icon';
 
@@ -14,6 +15,7 @@ import { IconComponent } from '../shared/components/icon/icon';
 })
 export class Profile implements OnInit {
   private readonly authService = inject(AuthService);
+  readonly tradeService = inject(TradeService);
   private readonly toast = inject(ToastService);
 
   readonly currentUser = this.authService.currentUser;
@@ -27,6 +29,7 @@ export class Profile implements OnInit {
     this.authService.getProfile().subscribe({
       error: () => this.toast.error('Perfil', 'No se pudo cargar la información de tu cuenta.'),
     });
+    this.tradeService.loadPendingTrades().subscribe();
   }
 
   openEditInfoModal(): void {
