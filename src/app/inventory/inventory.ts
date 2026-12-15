@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { InventoryService } from '../core/services/inventory.service';
 import { DigimonService } from '../core/services/digimon.service';
@@ -7,6 +7,7 @@ import { ToastService } from '../core/services/toast.service';
 import { IconComponent } from '../shared/components/icon/icon';
 import type { ItemCategory, InventoryItem } from '../core/models/inventory.models';
 import type { PlayerDigimon } from '../core/models/digimon.models';
+import { IncubatorService } from '../core/services/incubator.service';
 
 interface SlotData {
   index: number;
@@ -24,6 +25,8 @@ export class Inventory implements OnInit {
   readonly inventoryService = inject(InventoryService);
   readonly digimonService = inject(DigimonService);
   readonly toast = inject(ToastService);
+  readonly incubatorService = inject(IncubatorService);
+  readonly router = inject(Router);
 
   readonly categories: { id: ItemCategory; label: string }[] = [
     { id: 'CONSUMIBLES', label: 'Consumibles' },
@@ -31,6 +34,7 @@ export class Inventory implements OnInit {
     { id: 'COSMETICOS', label: 'Cosmeticos' },
     { id: 'MUEBLES', label: 'Muebles' },
     { id: 'MISC', label: 'Misc' },
+    { id: 'HUEVO', label: 'Huevos' }
   ];
 
   readonly isSelectDigimonModalOpen = signal(false);
@@ -76,6 +80,21 @@ export class Inventory implements OnInit {
 
   closeUseModal(): void {
     this.isSelectDigimonModalOpen.set(false);
+  }
+
+  incubateSelectedEgg(): void {
+    const item = this.inventoryService.selectedItem();
+    if (!item || item.category !== 'HUEVO') return;
+
+    this.incubatorService.placeEgg(item.itemId).subscribe({
+      next: () => {
+        this.toast.success('Incubando', `${item.name} ha pasado a la incubadora.`);
+        this.router.navigate(['/digimon'], { queryParams: { tab: 'eggs' } });
+      },
+      error: (err) => {
+        this.toast.error('Incubadora llena', err?.error?.message || 'No hay ranuras libres (máx. 4).');
+      },
+    });
   }
 
   useItemOn(digimon: PlayerDigimon): void {

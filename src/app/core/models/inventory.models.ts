@@ -1,4 +1,4 @@
-export type ItemCategory = 'ALL' | 'CONSUMIBLES' | 'COMIDA' | 'COSMETICOS' | 'MUEBLES' | 'MISC' | 'FOOD' | 'CHIP_STATS';
+export type ItemCategory = 'ALL' | 'CONSUMIBLES' | 'COMIDA' | 'COSMETICOS' | 'MUEBLES' | 'MISC' | 'FOOD' | 'CHIP_STATS' | 'HUEVO';
 
 export interface InventoryItem {
   id: string;              // ID de la fila en user_inventory
