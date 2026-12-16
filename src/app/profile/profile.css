@@ -240,9 +240,15 @@
 }
 
 .profile-tool {
-  min-width: 190px;
+  min-width: 150px;
   padding: 7px 12px;
   font-weight: 600;
+}
+
+.profile-logout-btn {
+  color: #7f1d1d;
+  background: linear-gradient(180deg, #fee2e2 0%, #fecaca 55%, #fca5a5 100%);
+  border-color: #7f1d1d;
 }
 
 .profile-card {
@@ -267,7 +273,8 @@
 }
 
 .edit-info-modal,
-.edit-bio-modal {
+.edit-bio-modal,
+.logout-modal {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 32px);
@@ -287,6 +294,10 @@
 
 .edit-bio-modal {
   width: min(100%, 540px);
+}
+
+.logout-modal {
+  width: min(100%, 440px);
 }
 
 .modal-header {
@@ -322,6 +333,22 @@
 .modal-tag-bio {
   color: #7cd4ff;
   border-color: rgba(90, 184, 245, 0.4);
+}
+
+.modal-tag-logout {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.logout-modal-body {
+  padding: 18px 22px 4px;
+}
+
+.logout-modal-text {
+  margin: 0;
+  color: #cde2f5;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .modal-title,
@@ -539,6 +566,12 @@
   color: #7cd4ff;
   background: linear-gradient(90deg, #0d2c4a 0%, #15426d 100%);
   border: 1px solid #5ab8f5;
+}
+
+.logout-confirm-btn {
+  color: #fee2e2;
+  background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%);
+  border: 1px solid #f87171;
 }
 
 .edit-bio-button:hover:not(:disabled) {
@@ -790,6 +823,10 @@
     min-width: 0;
     padding: 8px 4px;
     font-size: 11px;
+  }
+
+  .profile-logout-btn {
+    grid-column: 1 / -1;
   }
 
   .profile-tab.is-selected {

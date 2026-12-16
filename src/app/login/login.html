@@ -73,13 +73,21 @@
 
         <div class="form-group">
           <input
-            type="password"
+            [type]="showPassword() ? 'text' : 'password'"
             class="auth-input"
             placeholder="Enter password"
             formControlName="password"
             autocomplete="current-password"
           />
-          <app-icon name="lock" class="input-icon" />
+          <button
+            type="button"
+            class="input-icon-btn"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="showPassword()"
+          >
+            <app-icon [name]="showPassword() ? 'eye' : 'eye-off'" />
+          </button>
         </div>
         @if (password?.invalid && password?.touched) {
           <div class="field-error">

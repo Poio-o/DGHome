@@ -18,6 +18,7 @@ export class Login {
 
   public readonly isLoading = signal<boolean>(false);
   public readonly errorMessage = signal<string | null>(null);
+  public readonly showPassword = signal<boolean>(false);
 
   public readonly loginForm = this.fb.group({
     identifier: ['', [Validators.required, Validators.minLength(3)]],
@@ -61,6 +62,10 @@ export class Login {
           this.errorMessage.set(message);
         },
       });
+  }
+
+  public togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
   }
 
   public goToRegister(): void {

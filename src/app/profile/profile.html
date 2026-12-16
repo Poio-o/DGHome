@@ -59,6 +59,15 @@
             >
               Edit Info
             </button>
+            <button
+              class="profile-tab profile-tool profile-logout-btn"
+              type="button"
+              (click)="openLogoutModal()"
+              aria-haspopup="dialog"
+              [attr.aria-expanded]="isLogoutModalOpen()"
+            >
+              Cerrar sesión
+            </button>
           </div>
         </section>
 
@@ -205,6 +214,48 @@
         </button>
         <button class="edit-bio-button edit-bio-confirm" type="button" (click)="saveBio()" [disabled]="isSavingBio()">
           {{ isSavingBio() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
+
+@if (isLogoutModalOpen()) {
+  <div class="edit-info-backdrop" (click)="closeLogoutModal()">
+    <section
+      class="logout-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="logout-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-header">
+        <div class="modal-heading">
+          <span class="modal-tag modal-tag-logout">Sesión</span>
+          <h2 class="modal-title" id="logout-modal-title">Cerrar sesión</h2>
+        </div>
+        <button
+          class="modal-close"
+          type="button"
+          aria-label="Cerrar confirmación de cierre de sesión"
+          (click)="closeLogoutModal()"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="logout-modal-body">
+        <p class="logout-modal-text">
+          ¿Seguro que quieres cerrar sesión en DGHome? Tendrás que volver a iniciar sesión para acceder a tu granja y a tus Digimon.
+        </p>
+      </div>
+
+      <div class="edit-bio-actions">
+        <button class="edit-bio-button edit-bio-cancel" type="button" (click)="closeLogoutModal()">
+          Cancelar
+        </button>
+        <button class="edit-bio-button logout-confirm-btn" type="button" (click)="confirmLogout()">
+          Cerrar sesión
         </button>
       </div>
     </section>

@@ -33,6 +33,8 @@ export class Register {
 
   public readonly isLoading = signal<boolean>(false);
   public readonly errorMessage = signal<string | null>(null);
+  public readonly showPassword = signal<boolean>(false);
+  public readonly showPasswordAgain = signal<boolean>(false);
 
   public readonly registerForm = this.fb.group(
     {
@@ -90,6 +92,14 @@ export class Register {
           this.errorMessage.set(message);
         },
       });
+  }
+
+  public togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
+
+  public togglePasswordAgainVisibility(): void {
+    this.showPasswordAgain.update((visible) => !visible);
   }
 
   public goToLogin(): void {

@@ -22,6 +22,7 @@ export class Profile implements OnInit {
   readonly featuredDigimonSlots = Array.from({ length: 6 }, (_, index) => index);
   readonly isEditInfoModalOpen = signal(false);
   readonly isEditBioModalOpen = signal(false);
+  readonly isLogoutModalOpen = signal(false);
   readonly bioDraft = signal('');
   readonly isSavingBio = signal(false);
 
@@ -52,6 +53,19 @@ export class Profile implements OnInit {
     }
   }
 
+  openLogoutModal(): void {
+    this.isLogoutModalOpen.set(true);
+  }
+
+  closeLogoutModal(): void {
+    this.isLogoutModalOpen.set(false);
+  }
+
+  confirmLogout(): void {
+    this.isLogoutModalOpen.set(false);
+    this.authService.logout();
+  }
+
   onBioInput(event: Event): void {
     this.bioDraft.set((event.currentTarget as HTMLTextAreaElement).value);
   }
@@ -75,7 +89,9 @@ export class Profile implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.isEditBioModalOpen()) {
+    if (this.isLogoutModalOpen()) {
+      this.closeLogoutModal();
+    } else if (this.isEditBioModalOpen()) {
       this.closeEditBioModal();
     } else {
       this.closeEditInfoModal();
