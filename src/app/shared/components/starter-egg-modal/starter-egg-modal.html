@@ -1,0 +1,36 @@
+@if (incubatorService.needsStarter()) {
+  <div class="starter-backdrop">
+    <div class="starter-card cyber-scroll" role="dialog" aria-modal="true" aria-labelledby="starter-modal-title">
+      <h2 class="starter-title" id="starter-modal-title">¡Bienvenido al Mundo Digital!</h2>
+      <p class="starter-subtitle">
+        Elige tu primer Digihuevo entre estas 3 opciones para comenzar tu aventura.
+      </p>
+
+      <div class="starter-grid">
+        @for (egg of incubatorService.starterOptions(); track egg.itemId) {
+          <button
+            type="button"
+            class="starter-option"
+            [class.is-selected]="selectedEggId() === egg.itemId"
+            (click)="selectedEggId.set(egg.itemId)"
+          >
+            <img [src]="egg.iconUrl" [alt]="egg.name" class="starter-img" />
+            <h3>{{ egg.name }}</h3>
+            <p>{{ egg.description }}</p>
+          </button>
+        }
+      </div>
+
+      <div class="starter-actions">
+        <button
+          type="button"
+          class="starter-confirm-btn"
+          [disabled]="!selectedEggId() || incubatorService.isMutating()"
+          (click)="confirmStarter()"
+        >
+          {{ incubatorService.isMutating() ? 'Iniciando incubación...' : 'Elegir e Incubar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

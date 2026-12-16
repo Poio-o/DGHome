@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import type { InventoryItem, ItemCategory, UseItemResponse } from '../models/inventory.models';
-import { MOCK_INVENTORY_ITEMS } from '../mocks/mock-data';
 
 @Injectable({
   providedIn: 'root',
@@ -32,28 +31,22 @@ export class InventoryService {
     this.isLoading.set(true);
     return this.http.get<{ status: string; data: InventoryItem[] }>(`${this.apiUrl}/mine`).pipe(
       map((res) => res.data ?? []),
-      tap((loaded) => {
-        const useMock = loaded.length === 0;
-        const finalData = useMock ? [...MOCK_INVENTORY_ITEMS] : loaded;
-        this.isDemoMode.set(useMock);
-        this.items.set(finalData);
+            tap((loaded) => {
+        this.isDemoMode.set(false);
+        this.items.set(loaded);
 
-        if (finalData.length > 0) {
+        if (loaded.length > 0) {
           const current = this.selectedItem();
-          this.selectedItem.set(current ? finalData.find((i) => i.id === current.id) ?? null : null);
+          this.selectedItem.set(current ? loaded.find((i) => i.id === current.id) ?? null : null);
         } else {
           this.selectedItem.set(null);
         }
         this.isLoading.set(false);
       }),
       catchError((err) => {
-        console.warn('Error al conectar con backend de inventario, activando datos de prueba:', err);
-        this.isDemoMode.set(true);
-        this.items.set([...MOCK_INVENTORY_ITEMS]);
-        const current = this.selectedItem();
-        this.selectedItem.set(current ? MOCK_INVENTORY_ITEMS.find((i) => i.id === current.id) ?? null : null);
+        console.error('Error al cargar el inventario:', err);
         this.isLoading.set(false);
-        return of([...MOCK_INVENTORY_ITEMS]);
+        return of(this.items());
       })
     );
   }

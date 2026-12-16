@@ -40,338 +40,475 @@
         <div class="search-toolbar">
           <div class="search-box">
             <span class="search-icon">⌕</span>
-            <input
-              type="text"
-              placeholder="Buscar por nombre o especie..."
-              [ngModel]="searchQuery()"
-              (ngModelChange)="searchQuery.set($event)"
-            />
+            <input type="text" placeholder="Buscar por nombre o especie..." [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)" />
           </div>
 
-          <button
-            type="button"
-            class="tool-btn"
-            [class.is-open]="isFiltersOpen()"
-            (click)="toggleFilters()"
-          >
+          <button type="button" class="tool-btn" [class.is-open]="isFiltersOpen()" (click)="toggleFilters()">
             Filtros y orden
           </button>
 
+          <button type="button" class="tool-btn" [class.is-open]="activeTab() === 'digimons'"
+            (click)="activeTab.set('digimons')">
+            Mis Digimons
+          </button>
+          <button type="button" class="tool-btn" [class.is-open]="activeTab() === 'eggs'"
+            (click)="activeTab.set('eggs'); incubatorService.loadState(true).subscribe()">
+            Incubadora ({{ incubatorService.activeCount() }}/4)
+          </button>
+
           @if (digimonService.isDemoMode()) {
-            <span class="demo-pill" title="Tu cuenta en el backend aún no tiene Digimons, mostrando Digimons de prueba para testear">
-              Modo Demo (Prueba)
-            </span>
+          <span class="demo-pill"
+            title="Tu cuenta en el backend aún no tiene Digimons, mostrando Digimons de prueba para testear">
+            Modo Demo (Prueba)
+          </span>
           }
         </div>
 
-        @if (isFiltersOpen()) {
-          <div class="filter-panel">
-            <div class="filter-group">
-              <label>Generación</label>
-              <select [ngModel]="filterGeneration()" (ngModelChange)="filterGeneration.set($event)">
-                <option value="ALL">Todas</option>
-                @for (opt of generationOptions; track opt) {
-                  @if (opt !== 'ALL') {
-                    <option [value]="opt">{{ opt }}</option>
-                  }
-                }
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label>Tipo</label>
-              <select [ngModel]="filterType()" (ngModelChange)="filterType.set($event)">
-                <option value="ALL">Todos</option>
-                @for (opt of typeOptions; track opt) {
-                  @if (opt !== 'ALL') {
-                    <option [value]="opt">{{ opt }}</option>
-                  }
-                }
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label>Atributo</label>
-              <select [ngModel]="filterAttribute()" (ngModelChange)="filterAttribute.set($event)">
-                <option value="ALL">Todos</option>
-                @for (opt of attributeOptions; track opt) {
-                  @if (opt !== 'ALL') {
-                    <option [value]="opt">{{ opt }}</option>
-                  }
-                }
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label>Estado</label>
-              <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
-                <option value="ALL">Todos</option>
-                <option value="MOBILE">Andando (móvil)</option>
-                <option value="FARM">En la granja</option>
-                <option value="PC">En el PC</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <label>Ordenar</label>
-              <select [ngModel]="sortOption()" (ngModelChange)="sortOption.set($event)">
-                <option value="default">Por defecto</option>
-                <option value="level-desc">Nivel (Mayor a menor)</option>
-                <option value="level-asc">Nivel (Menor a mayor)</option>
-                <option value="hunger-desc">Hambre (Mayor a menor)</option>
-                <option value="hunger-asc">Hambre (Menor a mayor)</option>
-              </select>
-            </div>
-
-            <button type="button" class="btn-reset-filters" (click)="resetFilters()">
-              Limpiar
-            </button>
+        @if (activeTab() === 'digimons' && isFiltersOpen()) {
+        <div class="filter-panel">
+          <div class="filter-group">
+            <label>Generación</label>
+            <select [ngModel]="filterGeneration()" (ngModelChange)="filterGeneration.set($event)">
+              <option value="ALL">Todas</option>
+              @for (opt of generationOptions; track opt) {
+              @if (opt !== 'ALL') {
+              <option [value]="opt">{{ opt }}</option>
+              }
+              }
+            </select>
           </div>
+
+          <div class="filter-group">
+            <label>Tipo</label>
+            <select [ngModel]="filterType()" (ngModelChange)="filterType.set($event)">
+              <option value="ALL">Todos</option>
+              @for (opt of typeOptions; track opt) {
+              @if (opt !== 'ALL') {
+              <option [value]="opt">{{ opt }}</option>
+              }
+              }
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Atributo</label>
+            <select [ngModel]="filterAttribute()" (ngModelChange)="filterAttribute.set($event)">
+              <option value="ALL">Todos</option>
+              @for (opt of attributeOptions; track opt) {
+              @if (opt !== 'ALL') {
+              <option [value]="opt">{{ opt }}</option>
+              }
+              }
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Estado</label>
+            <select [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)">
+              <option value="ALL">Todos</option>
+              <option value="MOBILE">Andando (móvil)</option>
+              <option value="FARM">En la granja</option>
+              <option value="PC">En el PC</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Ordenar</label>
+            <select [ngModel]="sortOption()" (ngModelChange)="sortOption.set($event)">
+              <option value="default">Por defecto</option>
+              <option value="level-desc">Nivel (Mayor a menor)</option>
+              <option value="level-asc">Nivel (Menor a mayor)</option>
+              <option value="hunger-desc">Hambre (Mayor a menor)</option>
+              <option value="hunger-asc">Hambre (Menor a mayor)</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-reset-filters" (click)="resetFilters()">
+            Limpiar
+          </button>
+        </div>
         }
 
+        @if (activeTab() === 'digimons') {
         <div class="digi-grid-scroll cyber-scroll">
           @if (digimonService.isLoading()) {
-            <div class="empty-state-box">
-              <p>Cargando Digimons...</p>
-            </div>
+          <div class="empty-state-box">
+            <p>Cargando Digimons...</p>
+          </div>
           } @else if (filteredDigimons().length === 0) {
-            <div class="empty-state-box">
-              <p>No se encontraron Digimons.</p>
-            </div>
+          <div class="empty-state-box">
+            <p>No se encontraron Digimons.</p>
+          </div>
           } @else {
-            <div class="digi-grid">
-              @for (d of filteredDigimons(); track d.id) {
-                <div
-                  class="digi-slot"
-                  [class.is-active]="selectedDigimon()?.id === d.id"
-                  (click)="selectDigimon(d)"
-                  [title]="d.nickname + ' (' + d.speciesName + ' Lv.' + d.level + ')' + (d.isWalking ? ' [Andando en móvil]' : d.isFarmWalking ? ' [En la granja]' : ' [En el PC]')"
-                >
-                  @if (d.isWalking) {
-                    <span class="slot-mobile-indicator" title="Andando en móvil"></span>
-                  } @else if (d.isFarmWalking) {
-                    <span class="slot-farm-indicator" title="En la granja"></span>
-                  }
-                  <img [src]="d.spriteUrl" [alt]="d.nickname" class="slot-sprite" (error)="$any($event.target).src='/favicon.ico'" />
-                </div>
+          <div class="digi-grid">
+            @for (d of filteredDigimons(); track d.id) {
+            <div class="digi-slot" [class.is-active]="selectedDigimon()?.id === d.id" (click)="selectDigimon(d)"
+              [title]="d.nickname + ' (' + d.speciesName + ' Lv.' + d.level + ')' + (d.isWalking ? ' [Andando en móvil]' : d.isFarmWalking ? ' [En la granja]' : ' [En el PC]')">
+              @if (d.isWalking) {
+              <span class="slot-mobile-indicator" title="Andando en móvil"></span>
+              } @else if (d.isFarmWalking) {
+              <span class="slot-farm-indicator" title="En la granja"></span>
               }
+              <img [src]="d.spriteUrl" [alt]="d.nickname" class="slot-sprite"
+                (error)="$any($event.target).src='/favicon.ico'" />
             </div>
+            }
+          </div>
           }
         </div>
+        } @else {
+        <div class="digi-grid-scroll cyber-scroll">
+          @if (incubatorService.isLoading() && incubatorService.slots().length === 0) {
+          <div class="empty-state-box">
+            <p>Cargando incubadora...</p>
+          </div>
+          } @else if (incubatorService.slots().length === 0) {
+          <div class="empty-state-box">
+            <p>No se pudieron cargar las ranuras de la incubadora.</p>
+          </div>
+          } @else {
+          <div class="incubator-grid">
+            @for (slot of incubatorService.slots(); track slot.slotNumber) {
+            <button type="button" class="incubator-slot-card"
+              [class.is-active]="selectedSlotNumber() === slot.slotNumber"
+              [class.is-empty]="slot.status === 'EMPTY'"
+              [class.is-ready]="slot.status !== 'EMPTY' && isSlotReady(slot)"
+              (click)="selectSlot(slot.slotNumber)">
+              <div class="incubator-slot-header">
+                <span class="incubator-slot-num">Ranura {{ slot.slotNumber }}</span>
+                <span class="incubator-status-badge"
+                  [class.ready]="slot.status !== 'EMPTY' && isSlotReady(slot)"
+                  [class.empty]="slot.status === 'EMPTY'">
+                  @if (slot.status === 'EMPTY') {
+                    Vacía
+                  } @else if (isSlotReady(slot)) {
+                    ¡Listo!
+                  } @else {
+                    Incubando
+                  }
+                </span>
+              </div>
+
+              <div class="incubator-slot-body">
+                @if (slot.status === 'EMPTY') {
+                  <span class="incubator-empty-plus">+</span>
+                  <span class="incubator-empty-lbl">Colocar huevo</span>
+                } @else {
+                  <img [src]="slot.eggIconUrl || '/favicon.ico'" [alt]="slot.eggName || 'Digihuevo'"
+                    class="incubator-slot-img"
+                    [class.is-hatching]="hatchingSlotNumber() === slot.slotNumber"
+                    (error)="$any($event.target).src='/favicon.ico'" />
+                }
+              </div>
+
+              @if (slot.status !== 'EMPTY') {
+                <div class="incubator-slot-footer">
+                  <span class="incubator-egg-name">{{ slot.eggName }}</span>
+                  <div class="bar-track">
+                    <div class="bar-fill exp-fill" [style.width.%]="getProgressPercent(slot)"></div>
+                  </div>
+                  <span class="incubator-timer">
+                    {{ isSlotReady(slot) ? '¡Listo para eclosionar!' : formatRemaining(getRemainingSeconds(slot)) }}
+                  </span>
+                </div>
+              }
+            </button>
+            }
+          </div>
+          }
+        </div>
+        }
       </section>
 
       <aside class="digi-detail-panel cyber-scroll" aria-label="Ficha de Digimon">
+        @if (activeTab() === 'digimons') {
         @if (selectedDigimon(); as digi) {
-          <div class="detail-card">
-            <div class="stage-frame">
-              <button
-                type="button"
-                class="corner-box"
-                [class.is-checked]="digi.isFarmWalking && !digi.isWalking"
-                (click)="toggleFarmStatus(digi.id)"
-                [disabled]="digi.isWalking"
-                [title]="digi.isWalking ? 'No disponible en la granja mientras está andando en el móvil' : digi.isFarmWalking ? 'En la granja (Click para retirar)' : 'Fuera de la granja (Click para enviar a la granja)'"
-                aria-label="Alternar presencia en la granja"
-              >
-                @if (digi.isFarmWalking && !digi.isWalking) {
-                  <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                }
-              </button>
-              <img
-                [src]="digi.fullImageUrl || digi.spriteUrl"
-                [alt]="digi.nickname"
-                class="digi-hero-img"
-                (error)="$any($event.target).src='/favicon.ico'"
-              />
-            </div>
-            <label class="mobile-team-control">
-              <input
-                type="checkbox"
-                [ngModel]="digi.isWalking"
-                (ngModelChange)="toggleWalkingTeamMember(digi.id, $event)"
-                [disabled]="isSavingWalkingTeam() || (!digi.isWalking && walkingDigimonCount() >= maxWalkingDigimons)"
-              />
-              <span>Equipo móvil</span>
-              <span class="mobile-team-count">{{ walkingDigimonCount() }}/{{ maxWalkingDigimons }}</span>
-            </label>
-
-            <label class="farm-map-control">
-              <span>Mapa en Granja</span>
-              <select
-                class="farm-map-select"
-                [ngModel]="digi.farmMap || 'default'"
-                (ngModelChange)="changeDigimonMap(digi.id, $event)"
-                [disabled]="digi.isWalking"
-              >
-                @for (theme of farmService.availableThemes(); track theme.id) {
-                  <option [value]="theme.id">{{ theme.name }}</option>
-                }
-              </select>
-            </label>
-
-            <div class="name-level-row">
-              @if (isEditingNickname()) {
-                <form class="nickname-form" (ngSubmit)="saveNickname(digi.id)">
-                  <input
-                    type="text"
-                    name="nickname"
-                    aria-label="Mote del Digimon"
-                    required
-                    [ngModel]="nicknameDraft()"
-                    (ngModelChange)="nicknameDraft.set($event)"
-                  />
-                  <button
-                    type="submit"
-                    class="nickname-icon-button"
-                    aria-label="Guardar mote"
-                    title="Guardar mote"
-                    [disabled]="isSavingNickname() || !nicknameDraft().trim()"
-                  >
-                    <app-icon name="check" size="16" />
-                  </button>
-                  <button
-                    type="button"
-                    class="nickname-icon-button"
-                    aria-label="Cancelar edición"
-                    title="Cancelar edición"
-                    [disabled]="isSavingNickname()"
-                    (click)="cancelNicknameEdit()"
-                  >
-                    <app-icon name="close" size="16" />
-                  </button>
-                </form>
-              } @else {
-                <div class="name-level-meta">
-                  <h2 class="digi-name">{{ digi.nickname }}</h2>
-                  <button
-                    type="button"
-                    class="nickname-icon-button"
-                    aria-label="Editar mote"
-                    title="Editar mote"
-                    [disabled]="isSavingNickname()"
-                    (click)="startNicknameEdit(digi.nickname)"
-                  >
-                    <app-icon name="pencil" size="16" />
-                  </button>
-                  @if (digi.nickname !== digi.speciesName) {
-                    <button
-                      type="button"
-                      class="nickname-icon-button nickname-reset-button"
-                      aria-label="Eliminar mote y restaurar el nombre de especie"
-                      title="Eliminar mote y restaurar el nombre de especie"
-                      [disabled]="isSavingNickname()"
-                      (click)="resetNickname(digi.id, digi.speciesName)"
-                    >
-                      <app-icon name="reset" size="16" />
-                    </button>
-                  }
-                  <span class="digi-level">Lv. {{ digi.level }}</span>
-                </div>
+        <div class="detail-card">
+          <div class="stage-frame">
+            <button type="button" class="corner-box" [class.is-checked]="digi.isFarmWalking && !digi.isWalking"
+              (click)="toggleFarmStatus(digi.id)" [disabled]="digi.isWalking"
+              [title]="digi.isWalking ? 'No disponible en la granja mientras está andando en el móvil' : digi.isFarmWalking ? 'En la granja (Click para retirar)' : 'Fuera de la granja (Click para enviar a la granja)'"
+              aria-label="Alternar presencia en la granja">
+              @if (digi.isFarmWalking && !digi.isWalking) {
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
               }
-              <button
-                type="button"
-                class="btn-digi-details"
-                [routerLink]="['/digimon', digi.id]"
-                title="Ver ficha completa y digievoluciones"
-              >
-                <span>Detalles</span>
-                <span class="btn-digi-details-arrow" aria-hidden="true">›</span>
+            </button>
+            <img [src]="digi.fullImageUrl || digi.spriteUrl" [alt]="digi.nickname" class="digi-hero-img"
+              (error)="$any($event.target).src='/favicon.ico'" />
+          </div>
+          <label class="mobile-team-control">
+            <input type="checkbox" [ngModel]="digi.isWalking" (ngModelChange)="toggleWalkingTeamMember(digi.id, $event)"
+              [disabled]="isSavingWalkingTeam() || (!digi.isWalking && walkingDigimonCount() >= maxWalkingDigimons)" />
+            <span>Equipo móvil</span>
+            <span class="mobile-team-count">{{ walkingDigimonCount() }}/{{ maxWalkingDigimons }}</span>
+          </label>
+
+          <label class="farm-map-control">
+            <span>Mapa en Granja</span>
+            <select class="farm-map-select" [ngModel]="digi.farmMap || 'default'"
+              (ngModelChange)="changeDigimonMap(digi.id, $event)" [disabled]="digi.isWalking">
+              @for (theme of farmService.availableThemes(); track theme.id) {
+              <option [value]="theme.id">{{ theme.name }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="name-level-row">
+            @if (isEditingNickname()) {
+            <form class="nickname-form" (ngSubmit)="saveNickname(digi.id)">
+              <input type="text" name="nickname" aria-label="Mote del Digimon" required [ngModel]="nicknameDraft()"
+                (ngModelChange)="nicknameDraft.set($event)" />
+              <button type="submit" class="nickname-icon-button" aria-label="Guardar mote" title="Guardar mote"
+                [disabled]="isSavingNickname() || !nicknameDraft().trim()">
+                <app-icon name="check" size="16" />
               </button>
+              <button type="button" class="nickname-icon-button" aria-label="Cancelar edición" title="Cancelar edición"
+                [disabled]="isSavingNickname()" (click)="cancelNicknameEdit()">
+                <app-icon name="close" size="16" />
+              </button>
+            </form>
+            } @else {
+            <div class="name-level-meta">
+              <h2 class="digi-name">{{ digi.nickname }}</h2>
+              <button type="button" class="nickname-icon-button" aria-label="Editar mote" title="Editar mote"
+                [disabled]="isSavingNickname()" (click)="startNicknameEdit(digi.nickname)">
+                <app-icon name="pencil" size="16" />
+              </button>
+              @if (digi.nickname !== digi.speciesName) {
+              <button type="button" class="nickname-icon-button nickname-reset-button"
+                aria-label="Eliminar mote y restaurar el nombre de especie"
+                title="Eliminar mote y restaurar el nombre de especie" [disabled]="isSavingNickname()"
+                (click)="resetNickname(digi.id, digi.speciesName)">
+                <app-icon name="reset" size="16" />
+              </button>
+              }
+              <span class="digi-level">Lv. {{ digi.level }}</span>
+            </div>
+            }
+            <button type="button" class="btn-digi-details" [routerLink]="['/digimon', digi.id]"
+              title="Ver ficha completa y digievoluciones">
+              <span>Detalles</span>
+              <span class="btn-digi-details-arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="bars-container">
+            <div class="bar-row">
+              <span class="bar-lbl">PV</span>
+              <div class="bar-track">
+                <div class="bar-fill pv-fill" [style.width.%]="digi.baseHp > 0 ? (digi.baseHp / digi.baseHp) * 100 : 0">
+                </div>
+              </div>
+              <span class="bar-val">{{ digi.baseHp }}/{{ digi.baseHp }}</span>
             </div>
 
-            <div class="bars-container">
-              <div class="bar-row">
-                <span class="bar-lbl">PV</span>
-                <div class="bar-track">
-                  <div class="bar-fill pv-fill" [style.width.%]="digi.baseHp > 0 ? (digi.baseHp / digi.baseHp) * 100 : 0"></div>
-                </div>
-                <span class="bar-val">{{ digi.baseHp }}/{{ digi.baseHp }}</span>
-              </div>
-
-              <div class="bar-row">
-                <span class="bar-lbl">PH</span>
-                <div class="bar-track">
-                  <div class="bar-fill ph-fill" [style.width.%]="digi.baseSp > 0 ? (digi.baseSp / digi.baseSp) * 100 : 0"></div>
-                </div>
-                <span class="bar-val">{{ digi.baseSp }}/{{ digi.baseSp }}</span>
-              </div>
-
-              <div class="exp-block">
-                <div class="bar-track">
-                  <div class="bar-fill exp-fill" [style.width.%]="(digi.currentExp / (digi.maxExp || 100)) * 100"></div>
-                </div>
-                <div class="exp-info">
-                  <span class="exp-lbl">EXP</span>
-                  <span class="talent-lbl">Talento <strong>{{ digi.talent ?? '-' }}</strong></span>
-                  <span class="friend-lbl">Amistad <strong>{{ digi.friendship }}%</strong></span>
+            <div class="bar-row">
+              <span class="bar-lbl">PH</span>
+              <div class="bar-track">
+                <div class="bar-fill ph-fill" [style.width.%]="digi.baseSp > 0 ? (digi.baseSp / digi.baseSp) * 100 : 0">
                 </div>
               </div>
+              <span class="bar-val">{{ digi.baseSp }}/{{ digi.baseSp }}</span>
             </div>
 
-            <section class="combat-stats" aria-label="Estadísticas de combate">
-              <h3 class="combat-stats-title">Estadísticas</h3>
-              <div class="combat-stats-grid">
-                <div class="combat-stat">
-                  <span class="combat-stat-label">ATK</span>
-                  <span class="combat-stat-value">{{ digi.baseAtk + digi.npAtk + digi.bonusAtk }}</span>
-                </div>
-                <div class="combat-stat">
-                  <span class="combat-stat-label">DEF</span>
-                  <span class="combat-stat-value">{{ digi.baseDef + digi.npDef + digi.bonusDef }}</span>
-                </div>
-                <div class="combat-stat">
-                  <span class="combat-stat-label">INT</span>
-                  <span class="combat-stat-value">{{ digi.baseInt + digi.npInt + digi.bonusInt }}</span>
-                </div>
-                <div class="combat-stat">
-                  <span class="combat-stat-label">SPI</span>
-                  <span class="combat-stat-value">{{ digi.baseSpi + digi.npSpi + digi.bonusSpi }}</span>
-                </div>
-                <div class="combat-stat">
-                  <span class="combat-stat-label">SPD</span>
-                  <span class="combat-stat-value">{{ digi.baseSpd + digi.npSpd + digi.bonusSpd }}</span>
-                </div>
+            <div class="exp-block">
+              <div class="bar-track">
+                <div class="bar-fill exp-fill" [style.width.%]="(digi.currentExp / (digi.maxExp || 100)) * 100"></div>
               </div>
-            </section>
-
-            <div class="specs-grid">
-              <div class="specs-table">
-                <div class="spec-row">
-                  <span class="spec-lbl">Generación</span>
-                  <span class="spec-val">{{ digi.generation }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-lbl">Tipo</span>
-                  <span class="spec-val">{{ digi.type }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-lbl">Atributo</span>
-                  <span class="spec-val">{{ digi.attribute }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-lbl">Cansancio</span>
-                  <span class="spec-val">{{ digi.fatigue }}</span>
-                </div>
-                <div class="spec-row">
-                  <span class="spec-lbl">Hambre</span>
-                  <span class="spec-val">{{ digi.hunger }}/100</span>
-                </div>
-              </div>
-
-              <div class="lore-box">
-                <h4>Descripción</h4>
-                <p>{{ digi.description || 'Sin descripción disponible para este Digimon.' }}</p>
+              <div class="exp-info">
+                <span class="exp-lbl">EXP</span>
+                <span class="talent-lbl">Talento <strong>{{ digi.talent ?? '-' }}</strong></span>
+                <span class="friend-lbl">Amistad <strong>{{ digi.friendship }}%</strong></span>
               </div>
             </div>
           </div>
+
+          <section class="combat-stats" aria-label="Estadísticas de combate">
+            <h3 class="combat-stats-title">Estadísticas</h3>
+            <div class="combat-stats-grid">
+              <div class="combat-stat">
+                <span class="combat-stat-label">ATK</span>
+                <span class="combat-stat-value">{{ digi.baseAtk + digi.npAtk + digi.bonusAtk }}</span>
+              </div>
+              <div class="combat-stat">
+                <span class="combat-stat-label">DEF</span>
+                <span class="combat-stat-value">{{ digi.baseDef + digi.npDef + digi.bonusDef }}</span>
+              </div>
+              <div class="combat-stat">
+                <span class="combat-stat-label">INT</span>
+                <span class="combat-stat-value">{{ digi.baseInt + digi.npInt + digi.bonusInt }}</span>
+              </div>
+              <div class="combat-stat">
+                <span class="combat-stat-label">SPI</span>
+                <span class="combat-stat-value">{{ digi.baseSpi + digi.npSpi + digi.bonusSpi }}</span>
+              </div>
+              <div class="combat-stat">
+                <span class="combat-stat-label">SPD</span>
+                <span class="combat-stat-value">{{ digi.baseSpd + digi.npSpd + digi.bonusSpd }}</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="specs-grid">
+            <div class="specs-table">
+              <div class="spec-row">
+                <span class="spec-lbl">Generación</span>
+                <span class="spec-val">{{ digi.generation }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-lbl">Tipo</span>
+                <span class="spec-val">{{ digi.type }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-lbl">Atributo</span>
+                <span class="spec-val">{{ digi.attribute }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-lbl">Cansancio</span>
+                <span class="spec-val">{{ digi.fatigue }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-lbl">Hambre</span>
+                <span class="spec-val">{{ digi.hunger }}/100</span>
+              </div>
+            </div>
+
+            <div class="lore-box">
+              <h4>Descripción</h4>
+              <p>{{ digi.description || 'Sin descripción disponible para este Digimon.' }}</p>
+            </div>
+          </div>
+        </div>
         } @else {
-          <div class="detail-card empty-card">
-            <p>Selecciona un Digimon para ver su información.</p>
+        <div class="detail-card empty-card">
+          <p>Selecciona un Digimon para ver su información.</p>
+        </div>
+        }
+        } @else {
+        @if (selectedSlot(); as slot) {
+        <div class="detail-card">
+          @if (slot.status === 'EMPTY') {
+          <div class="stage-frame incubator-empty-stage">
+            <span class="incubator-empty-plus">+</span>
           </div>
+          <div class="name-level-row">
+            <div class="name-level-meta">
+              <h2 class="digi-name">Ranura {{ slot.slotNumber }}</h2>
+              <span class="digi-level">Disponible</span>
+            </div>
+          </div>
+          <p class="incubator-hint">
+            Esta ranura está libre. Puedes colocar un Digihuevo desde tu inventario para comenzar a incubarlo.
+          </p>
+          <button type="button" class="tool-btn incubator-action-btn" (click)="openEggSelectModal()">
+            Elegir Digihuevo del Inventario
+          </button>
+          } @else {
+          <div class="stage-frame">
+            @if (hatchingSlotNumber() === slot.slotNumber) {
+            <div class="egg-crack-overlay"></div>
+            }
+            <img [src]="slot.eggIconUrl || '/favicon.ico'" [alt]="slot.eggName || 'Digihuevo'"
+              class="digi-hero-img" [class.is-hatching]="hatchingSlotNumber() === slot.slotNumber"
+              (error)="$any($event.target).src='/favicon.ico'" />
+          </div>
+
+          <div class="name-level-row">
+            <div class="name-level-meta">
+              <h2 class="digi-name">{{ slot.eggName }}</h2>
+              <span class="digi-level">Ranura {{ slot.slotNumber }}</span>
+            </div>
+          </div>
+
+          <div class="bars-container">
+            <div class="exp-block">
+              <div class="bar-track">
+                <div class="bar-fill exp-fill" [style.width.%]="getProgressPercent(slot)"></div>
+              </div>
+              <div class="exp-info">
+                <span>Progreso: <strong>{{ getProgressPercent(slot) }}%</strong></span>
+                <span>
+                  {{ isSlotReady(slot) ? '¡Listo para eclosionar!' : 'Restante: ' + formatRemaining(getRemainingSeconds(slot)) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lore-box">
+            <h4>Descripción</h4>
+            <p>{{ slot.eggDescription || 'Digihuevo en proceso de incubación.' }}</p>
+          </div>
+
+          @if (isSlotReady(slot)) {
+          <button type="button" class="tool-btn incubator-action-btn is-ready-btn"
+            [disabled]="hatchingSlotNumber() !== null || incubatorService.isMutating()"
+            (click)="hatchSelectedSlot(slot)">
+            {{ hatchingSlotNumber() === slot.slotNumber ? 'Eclosionando...' : '¡Eclosionar Digihuevo!' }}
+          </button>
+          }
+          }
+        </div>
+        } @else {
+        <div class="detail-card empty-card">
+          <p>Selecciona una ranura de la incubadora.</p>
+        </div>
+        }
         }
       </aside>
     </main>
   </div>
 </div>
+
+@if (isEggSelectModalOpen()) {
+<div class="incubator-modal-backdrop" (click)="closeEggSelectModal()">
+  <div class="incubator-modal-card cyber-scroll" (click)="$event.stopPropagation()">
+    <div class="incubator-modal-header">
+      <h3>Elige un Digihuevo (Ranura {{ selectedSlotNumber() }})</h3>
+      <button type="button" class="nickname-icon-button" (click)="closeEggSelectModal()" aria-label="Cerrar">✕</button>
+    </div>
+
+    @if (availableInventoryEggs().length === 0) {
+    <div class="incubator-empty-modal">
+      <p>No tienes Digihuevos disponibles en tu inventario.</p>
+      <button type="button" class="tool-btn" routerLink="/store" (click)="closeEggSelectModal()">
+        Ir a la Tienda
+      </button>
+    </div>
+    } @else {
+    <div class="incubator-egg-list">
+      @for (egg of availableInventoryEggs(); track egg.id) {
+      <button type="button" class="incubator-egg-option"
+        [disabled]="incubatorService.isMutating()"
+        (click)="placeEggInSelectedSlot(egg.itemId)">
+        <img [src]="egg.iconUrl" [alt]="egg.name" (error)="$any($event.target).src='/favicon.ico'" />
+        <div class="incubator-egg-option-info">
+          <strong>{{ egg.name }} (x{{ egg.quantity }})</strong>
+          <small>{{ egg.description }}</small>
+        </div>
+      </button>
+      }
+    </div>
+    }
+  </div>
+</div>
+}
+
+@if (hatchedResult(); as result) {
+<div class="incubator-modal-backdrop" (click)="closeHatchedModal()">
+  <div class="incubator-modal-card hatched-modal" (click)="$event.stopPropagation()">
+    <h3>¡Ha nacido un nuevo Digimon!</h3>
+    <img [src]="result.digimon.fullImageUrl || result.digimon.spriteUrl" [alt]="result.digimon.speciesName"
+      class="hatched-sprite" (error)="$any($event.target).src='/favicon.ico'" />
+    <p class="hatched-name">{{ result.digimon.speciesName }}</p>
+    <p class="hatched-meta">{{ result.digimon.generation }} · {{ result.digimon.attribute }} · {{ result.digimon.type }}</p>
+    <div class="hatched-actions">
+      <button type="button" class="tool-btn" (click)="closeHatchedModal(true)">Ver en Mis Digimons</button>
+      <button type="button" class="btn-reset-filters" (click)="closeHatchedModal(false)">Seguir en Incubadora</button>
+    </div>
+  </div>
+</div>
+}

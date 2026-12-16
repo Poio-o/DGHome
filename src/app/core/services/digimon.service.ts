@@ -34,28 +34,23 @@ export class DigimonService {
     this.isLoading.set(true);
     return this.http.get<{ status: string; data: PlayerDigimon[] }>(`${this.apiUrl}/mine`).pipe(
       map((res) => res.data ?? []),
-      tap((list) => {
-        const useMock = list.length === 0;
-        const finalData = useMock ? [...MOCK_DIGIMONS] : list;
-        this.isDemoMode.set(useMock);
-        this.myDigimons.set(finalData);
+            tap((list) => {
+        this.isDemoMode.set(false);
+        this.myDigimons.set(list);
 
-        if (finalData.length > 0) {
+        if (list.length > 0) {
           const current = this.selectedDigimon();
-          const found = current ? finalData.find((d) => d.id === current.id) : null;
-          this.selectedDigimon.set(found || finalData[0]);
+          const found = current ? list.find((d) => d.id === current.id) : null;
+          this.selectedDigimon.set(found || list[0]);
         } else {
           this.selectedDigimon.set(null);
         }
         this.isLoading.set(false);
       }),
       catchError((err) => {
-        console.warn('Error al conectar con backend de Digimons, activando datos de prueba:', err);
-        this.isDemoMode.set(true);
-        this.myDigimons.set([...MOCK_DIGIMONS]);
-        this.selectedDigimon.set(MOCK_DIGIMONS[0]);
+        console.error('Error al cargar Digimons:', err);
         this.isLoading.set(false);
-        return of([...MOCK_DIGIMONS]);
+        return of(this.myDigimons());
       })
     );
   }
