@@ -38,8 +38,8 @@ export class Register {
     {
       username: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      passwordAgain: ['', [Validators.required]],
+      password: ['', [Validators.required, Validators.minLength(6), Validators.pattern('^[a-zA-Z0-9_-]{8,15}$')]],
+      passwordAgain: ['', [Validators.required, Validators.minLength(6), Validators.pattern('^[a-zA-Z0-9_-]{8,15}$')]],
     },
     { validators: passwordsMatchValidator }
   );
