@@ -73,8 +73,24 @@ export class AudioService implements OnDestroy {
   setSfxVolume(v: number) { this.sfxVolume.set(this.clamp(v)); }
 
   toggleMasterMute() { this.isMasterMuted.update(m => !m); }
-  toggleMusicMute() { this.isMusicMuted.update(m => !m); }
-  toggleSfxMute() { this.isSfxMuted.update(m => !m); }
+  toggleMusicMute() {
+    if (this.isMasterMuted()) {
+      this.isMasterMuted.set(false);
+      this.isMusicMuted.set(false);
+      this.isSfxMuted.set(true);
+      return;
+    }
+    this.isMusicMuted.update(m => !m);
+  }
+  toggleSfxMute() {
+    if (this.isMasterMuted()) {
+      this.isMasterMuted.set(false);
+      this.isMusicMuted.set(true);
+      this.isSfxMuted.set(false);
+      return;
+    }
+    this.isSfxMuted.update(m => !m);
+  }
 
   setMasterMuted(v: boolean) { this.isMasterMuted.set(v); }
   setMusicMuted(v: boolean) { this.isMusicMuted.set(v); }

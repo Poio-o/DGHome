@@ -88,6 +88,15 @@
                   <div class="setting-row">
                     <label class="setting-label" for="master-volume">Master Volume</label>
                     <div class="setting-control">
+                      <button
+                        type="button"
+                        class="setting-mute-btn"
+                        [attr.aria-label]="isAudioMuted('master') ? 'Unmute master volume' : 'Mute master volume'"
+                        [attr.aria-pressed]="isAudioMuted('master')"
+                        (click)="toggleAudioMute('master')"
+                      >
+                        <app-icon [name]="isAudioMuted('master') ? 'speaker-off' : 'speaker'" />
+                      </button>
                       <input
                         id="master-volume"
                         type="range"
@@ -97,6 +106,7 @@
                         (input)="onVolumeInput('master', $event)"
                         class="setting-slider"
                         [class.is-dimmed]="audioService.isMasterMuted()"
+                        [disabled]="audioService.isMasterMuted()"
                       />
                       <span class="setting-value">{{ toPercent(audioService.masterVolume()) }}%</span>
                     </div>
@@ -105,6 +115,15 @@
                   <div class="setting-row">
                     <label class="setting-label" for="music-volume">Music Volume (BGM)</label>
                     <div class="setting-control">
+                      <button
+                        type="button"
+                        class="setting-mute-btn"
+                        [attr.aria-label]="isAudioMuted('music') ? 'Unmute music volume' : 'Mute music volume'"
+                        [attr.aria-pressed]="isAudioMuted('music')"
+                        (click)="toggleAudioMute('music')"
+                      >
+                        <app-icon [name]="isAudioMuted('music') ? 'speaker-off' : 'speaker'" />
+                      </button>
                       <input
                         id="music-volume"
                         type="range"
@@ -114,6 +133,7 @@
                         (input)="onVolumeInput('music', $event)"
                         class="setting-slider"
                         [class.is-dimmed]="audioService.isMasterMuted() || audioService.isMusicMuted()"
+                        [disabled]="audioService.isMasterMuted() || audioService.isMusicMuted()"
                       />
                       <span class="setting-value">{{ toPercent(audioService.musicVolume()) }}%</span>
                     </div>
@@ -122,6 +142,15 @@
                   <div class="setting-row">
                     <label class="setting-label" for="sfx-volume">Sound Effects (SFX)</label>
                     <div class="setting-control">
+                      <button
+                        type="button"
+                        class="setting-mute-btn"
+                        [attr.aria-label]="isAudioMuted('sfx') ? 'Unmute sound effects' : 'Mute sound effects'"
+                        [attr.aria-pressed]="isAudioMuted('sfx')"
+                        (click)="toggleAudioMute('sfx')"
+                      >
+                        <app-icon [name]="isAudioMuted('sfx') ? 'speaker-off' : 'speaker'" />
+                      </button>
                       <input
                         id="sfx-volume"
                         type="range"
@@ -131,52 +160,12 @@
                         (input)="onVolumeInput('sfx', $event)"
                         class="setting-slider"
                         [class.is-dimmed]="audioService.isMasterMuted() || audioService.isSfxMuted()"
+                        [disabled]="audioService.isMasterMuted() || audioService.isSfxMuted()"
                       />
                       <span class="setting-value">{{ toPercent(audioService.sfxVolume()) }}%</span>
                     </div>
                   </div>
 
-                  <div class="setting-row">
-                    <span class="setting-label">Mute All Audio</span>
-                    <div class="setting-control">
-                      <button
-                        type="button"
-                        class="setting-pill-btn"
-                        [class.is-muted]="audioService.isMasterMuted()"
-                        (click)="audioService.toggleMasterMute()"
-                      >
-                        {{ audioService.isMasterMuted() ? 'Muted' : 'Active' }}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="setting-row">
-                    <span class="setting-label">Mute Music</span>
-                    <div class="setting-control">
-                      <button
-                        type="button"
-                        class="setting-pill-btn"
-                        [class.is-muted]="audioService.isMusicMuted()"
-                        (click)="audioService.toggleMusicMute()"
-                      >
-                        {{ audioService.isMusicMuted() ? 'Muted' : 'Active' }}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="setting-row">
-                    <span class="setting-label">Mute Sound Effects</span>
-                    <div class="setting-control">
-                      <button
-                        type="button"
-                        class="setting-pill-btn"
-                        [class.is-muted]="audioService.isSfxMuted()"
-                        (click)="audioService.toggleSfxMute()"
-                      >
-                        {{ audioService.isSfxMuted() ? 'Muted' : 'Active' }}
-                      </button>
-                    </div>
-                  </div>
                 </div>
               }
 

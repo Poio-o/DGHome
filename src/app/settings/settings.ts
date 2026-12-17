@@ -55,6 +55,22 @@ export class Settings implements OnInit {
     }
   }
 
+  isAudioMuted(channel: 'master' | 'music' | 'sfx'): boolean {
+    if (channel === 'master') return this.audioService.isMasterMuted();
+    if (channel === 'music') return this.audioService.isMasterMuted() || this.audioService.isMusicMuted();
+    return this.audioService.isMasterMuted() || this.audioService.isSfxMuted();
+  }
+
+  toggleAudioMute(channel: 'master' | 'music' | 'sfx'): void {
+    if (channel === 'master') {
+      this.audioService.toggleMasterMute();
+    } else if (channel === 'music') {
+      this.audioService.toggleMusicMute();
+    } else {
+      this.audioService.toggleSfxMute();
+    }
+  }
+
   applySettings(): void {
     this.savedSnapshot = this.captureSnapshot();
     this.toastService.success('Ajustes guardados', 'Tu configuración de audio se ha aplicado correctamente.');

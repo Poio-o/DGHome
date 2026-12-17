@@ -8,6 +8,8 @@ export type IconName =
   | 'settings'
   | 'eye'
   | 'eye-off'
+  | 'speaker'
+  | 'speaker-off'
   | 'mail'
   | 'bell'
   | 'map'

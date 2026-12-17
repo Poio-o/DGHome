@@ -112,6 +112,28 @@ describe('AudioService', () => {
     expect(service.effectiveSfxVolume()).toBe(0);
   });
 
+  it('debe desmutear el canal seleccionado al quitar master mute y mantener muteado el otro canal', () => {
+    service = TestBed.inject(AudioService);
+    service.setMasterMuted(true);
+
+    service.toggleMusicMute();
+
+    expect(service.isMasterMuted()).toBe(false);
+    expect(service.isMusicMuted()).toBe(false);
+    expect(service.isSfxMuted()).toBe(true);
+    expect(service.effectiveMusicVolume()).toBeGreaterThan(0);
+    expect(service.effectiveSfxVolume()).toBe(0);
+
+    service.setMasterMuted(true);
+    service.toggleSfxMute();
+
+    expect(service.isMasterMuted()).toBe(false);
+    expect(service.isMusicMuted()).toBe(true);
+    expect(service.isSfxMuted()).toBe(false);
+    expect(service.effectiveMusicVolume()).toBe(0);
+    expect(service.effectiveSfxVolume()).toBeGreaterThan(0);
+  });
+
   it('debe persistir automaticamente los cambios en localStorage', () => {
     service = TestBed.inject(AudioService);
 
