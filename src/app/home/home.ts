@@ -22,7 +22,7 @@ export class Home implements OnInit {
   private readonly incubatorService = inject(IncubatorService);
 
   ngOnInit(): void {
-    this.digimonService.loadMyDigimons().subscribe();
+    this.digimonService.loadMyDigimons(true).subscribe();
     this.incubatorService.loadState(true).subscribe();
     this.audioService.playBgm('farm_ambient');
   }

@@ -53,10 +53,11 @@ export class Inventory implements OnInit {
   });
 
   ngOnInit(): void {
+
     this.inventoryService.selectItem(null);
     this.inventoryService.setCategory('CONSUMIBLES');
-    this.inventoryService.loadInventory().subscribe();
-    this.digimonService.loadMyDigimons().subscribe();
+    this.inventoryService.loadInventory(true).subscribe();
+    this.digimonService.loadMyDigimons(true).subscribe();
   }
 
   onCategorySelect(cat: ItemCategory): void {

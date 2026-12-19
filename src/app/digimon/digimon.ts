@@ -125,9 +125,9 @@ export class Digimon implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
-    this.digimonService.loadMyDigimons().subscribe();
-    this.incubatorService.loadState().subscribe();
-    this.inventoryService.loadInventory().subscribe();
+    this.digimonService.loadMyDigimons(true).subscribe();
+    this.incubatorService.loadState(true).subscribe();
+    this.inventoryService.loadInventory(true).subscribe();
 
     this.route.queryParams.subscribe((params) => {
       if (params['tab'] === 'eggs') {
